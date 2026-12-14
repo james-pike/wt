@@ -26,7 +26,7 @@ export const allProducts = [
       "/skus/M500S-wine.png"
     ],
     "material": "",
-    "details": "55% cotton / 45% polyester twill (4.5 oz), wrinkle-resistant and stain-release finish, button-down collar, left chest pocket, flat-felled seams, signature horn buttons, carbon-neutral (Green Story verified), S&S, #M500S",
+    "details": "55% cotton / 45% polyester twill (4.5 oz), wrinkle-resistant and stain-release finish, button-down collar, left chest pocket, flat-felled seams, signature horn buttons, carbon-neutral (Green Story verified), S&S, full back yoke with back pleat, extra stitching at seams and buttons, tested to 50 industrial washes, #M500S",
     "garmentBrand": "Harriton"
   },
   {
@@ -55,134 +55,6 @@ export const allProducts = [
     ],
     "material": "",
     "details": "100% recycled polyester (4.7 oz), moisture-wicking, anti-odor, generous half-zip front for easy layering, #1376862",
-    "garmentBrand": "Under Armour"
-  },
-  {
-    "sku": "WT-3",
-    "name": "Women’s Under Armour Tech Polo",
-    "category": "Shirts",
-    "sizes": "S - 4XL",
-    "badge": "",
-    "colors": [
-      "#262626",
-      "#53565f",
-      "#393e5d",
-      "#372c56",
-      "#c90a29",
-      "#0a3ba4",
-      "#f8f8f8"
-    ],
-    "price": 69,
-    "img": "/skus/1370431-black.png",
-    "imgs": [
-      "/skus/1370431-black.png",
-      "/skus/1370431-csgreylightheatherwhite.png",
-      "/skus/1370431-midnightnavywhite.png",
-      "/skus/1370431-purplewhite.png",
-      "/skus/1370431-redwhite.png",
-      "/skus/1370431-royalwhite.png",
-      "/skus/1370431-whitemodgrey.png"
-    ],
-    "material": "",
-    "details": "100% polyester (5.3 oz), moisture-wicking, anti-odor, soft light breathable textured fabric, self-fabric collar, four-button placket, #1370431",
-    "garmentBrand": "Under Armour"
-  },
-  {
-    "sku": "WT-4",
-    "name": "ATC Ladies ESACTIVE CORE Full Zip Hoodie",
-    "category": "Sweaters",
-    "sizes": "Ladies XS - 3XL",
-    "badge": "",
-    "colors": [
-      "#BBBCBC",
-      "#262626",
-      "#545859"
-    ],
-    "price": 58,
-    "img": "/skus/L2018-athleticgrey.png",
-    "imgs": [
-      "/skus/L2018-athleticgrey.png",
-      "/skus/L2018-black.png",
-      "/skus/L2018-charcoalheather.png"
-    ],
-    "material": "",
-    "details": "75/25 combed ring-spun cotton/polyester fleece (15.7 oz), jersey-lined scuba hood with contrast drawstring, thumbhole cuffs, YKK zipper, tear-away label, classic fit, #L2018",
-    "garmentBrand": "ATC"
-  },
-  {
-    "sku": "WT-5",
-    "name": "Unisex ATC Everyday Cotton Long Sleeve Tee",
-    "category": "Shirts",
-    "sizes": "S - 4XL",
-    "badge": "",
-    "colors": [
-      "#C8C9C7",
-      "#B1B3B3",
-      "#262626",
-      "#9E652E",
-      "#18332F",
-      "#4B4F54",
-      "#041C2C",
-      "#672E45",
-      "#FA4616",
-      "#4C4084",
-      "#b02b2c",
-      "#1C57A5",
-      "#C6D219",
-      "#E0457B",
-      "#FFB81C",
-      "#FFFFFF"
-    ],
-    "price": 20,
-    "img": "/skus/ATC1015-ashgrey.png",
-    "imgs": [
-      "/skus/ATC1015-ashgrey.png",
-      "/skus/ATC1015-athleticheather.png",
-      "/skus/ATC1015-black.png",
-      "/skus/ATC1015-caramel.png",
-      "/skus/ATC1015-darkgreen.png",
-      "/skus/ATC1015-darkheathergrey.png",
-      "/skus/ATC1015-darknavy.png",
-      "/skus/ATC1015-maroon.png",
-      "/skus/ATC1015-orange.png",
-      "/skus/ATC1015-purple.png",
-      "/skus/ATC1015-red.png",
-      "/skus/ATC1015-royal.png",
-      "/skus/no-photo.png",
-      "/skus/ATC1015-sangria.png",
-      "/skus/ATC1015-teamgold.png",
-      "/skus/ATC1015-white.png"
-    ],
-    "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, 1x1 rib collar and cuffs, double-needle hems, tear-away label, OEKO-TEX Standard 100, classic fit, #ATC1015",
-    "garmentBrand": "ATC"
-  },
-  {
-    "sku": "WT-6",
-    "name": "Men’s Team Tech Quarter-Zip Pullover",
-    "category": "Sweaters",
-    "sizes": "S - 4XL",
-    "badge": "",
-    "colors": [
-      "#262626",
-      "#5f5b5c",
-      "#393e5d",
-      "#d9dde0",
-      "#c90a29",
-      "#0a3ba4"
-    ],
-    "price": 73,
-    "img": "/skus/UA1376844-black.png",
-    "imgs": [
-      "/skus/UA1376844-black.png",
-      "/skus/UA1376844-castlerockwhite.png",
-      "/skus/UA1376844-midnightnavywhite.png",
-      "/skus/UA1376844-modgreylightheatherwhite.png",
-      "/skus/UA1376844-redwhite.png",
-      "/skus/UA1376844-royalwhite.png"
-    ],
-    "material": "",
-    "details": "100% recycled polyester (4.7 oz), moisture-wicking, anti-odor, quarter-zip front for easy layering, #UA1376844",
     "garmentBrand": "Under Armour"
   },
   {
@@ -222,6 +94,28 @@ export const allProducts = [
     "garmentBrand": "ATC"
   },
   {
+    "sku": "WT-4",
+    "name": "ATC Ladies ESACTIVE CORE Full Zip Hoodie",
+    "category": "Sweaters",
+    "sizes": "Ladies XS - 3XL",
+    "badge": "",
+    "colors": [
+      "#BBBCBC",
+      "#262626",
+      "#545859"
+    ],
+    "price": 58,
+    "img": "/skus/L2018-athleticgrey.png",
+    "imgs": [
+      "/skus/L2018-athleticgrey.png",
+      "/skus/L2018-black.png",
+      "/skus/L2018-charcoalheather.png"
+    ],
+    "material": "",
+    "details": "75/25 combed ring-spun cotton/polyester fleece (15.7 oz), jersey-lined scuba hood with contrast drawstring, thumbhole cuffs, YKK zipper, tear-away label, classic fit, #L2018",
+    "garmentBrand": "ATC"
+  },
+  {
     "sku": "WT-8",
     "name": "Unisex ATC Essential Performance Tee",
     "category": "Shirts",
@@ -258,6 +152,130 @@ export const allProducts = [
     "garmentBrand": "ATC"
   },
   {
+    "sku": "WT-6",
+    "name": "Men’s Team Tech Quarter-Zip Pullover",
+    "category": "Sweaters",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#262626",
+      "#5f5b5c",
+      "#393e5d",
+      "#d9dde0",
+      "#c90a29",
+      "#0a3ba4"
+    ],
+    "price": 73,
+    "img": "/skus/UA1376844-black.png",
+    "imgs": [
+      "/skus/UA1376844-black.png",
+      "/skus/UA1376844-castlerockwhite.png",
+      "/skus/UA1376844-midnightnavywhite.png",
+      "/skus/UA1376844-modgreylightheatherwhite.png",
+      "/skus/UA1376844-redwhite.png",
+      "/skus/UA1376844-royalwhite.png"
+    ],
+    "material": "",
+    "details": "100% recycled polyester (4.7 oz), moisture-wicking, anti-odor, quarter-zip front for easy layering, #UA1376844",
+    "garmentBrand": "Under Armour"
+  },
+  {
+    "sku": "WT-27",
+    "name": "Unisex Cotton Tee",
+    "category": "Shirts",
+    "sizes": "S - 5XL",
+    "badge": "",
+    "colors": [
+      "#4C9FC8",
+      "#C8C9C7",
+      "#B1B3B3",
+      "#262626",
+      "#008C95",
+      "#18332F",
+      "#041C2C",
+      "#FFB500",
+      "#4C4084",
+      "#5576D1",
+      "#672E45",
+      "#FF8F6C",
+      "#b02b2c",
+      "#C6D219",
+      "#E0457B",
+      "#FFFFFF"
+    ],
+    "price": 15,
+    "img": "/skus/ATC1000-neonorangeheather.png",
+    "imgs": [
+      "/skus/ATC1000-aquaticblue.png",
+      "/skus/ATC1000-ashgrey.png",
+      "/skus/ATC1000-athleticheather.png",
+      "/skus/ATC1000-black.png",
+      "/skus/ATC1000-brightaqua.png",
+      "/skus/ATC1000-darkgreen.png",
+      "/skus/ATC1000-darknavy.png",
+      "/skus/ATC1000-gold.png",
+      "/skus/ATC1000-heatherpurple.png",
+      "/skus/ATC1000-heatherroyal.png",
+      "/skus/ATC1000-maroon.png",
+      "/skus/ATC1000-neonorangeheather.png",
+      "/skus/ATC1000-red.png",
+      "/skus/ATC1000-safetygreen.jpg",
+      "/skus/ATC1000-sangria.png",
+      "/skus/ATC1000-white.png"
+    ],
+    "material": "",
+    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, tear-away label, classic fit, #ATC1000",
+    "garmentBrand": "ATC"
+  },
+  {
+    "sku": "WT-28",
+    "name": "Women’s Cotton Tee",
+    "category": "Shirts",
+    "sizes": "XS - 3XL",
+    "badge": "",
+    "colors": [
+      "#4C9FC8",
+      "#C8C9C7",
+      "#B1B3B3",
+      "#262626",
+      "#F8A3BC",
+      "#53565A",
+      "#FFB500",
+      "#3B4559",
+      "#5576D1",
+      "#00965E",
+      "#672E45",
+      "#FA4616",
+      "#4C4084",
+      "#b02b2c",
+      "#E0457B",
+      "#FFFFFF"
+    ],
+    "price": 15,
+    "img": "/skus/ATC1000L-aquaticblue.png",
+    "imgs": [
+      "/skus/ATC1000L-aquaticblue.png",
+      "/skus/ATC1000L-ashgrey.png",
+      "/skus/ATC1000L-athleticheather.png",
+      "/skus/ATC1000L-black.png",
+      "/skus/ATC1000L-candypink.png",
+      "/skus/ATC1000L-charcoal.png",
+      "/skus/ATC1000L-gold.png",
+      "/skus/ATC1000L-heathernavy.png",
+      "/skus/ATC1000L-heatherroyal.png",
+      "/skus/ATC1000L-kelly.png",
+      "/skus/ATC1000L-maroon.png",
+      "/skus/ATC1000L-orange.png",
+      "/skus/ATC1000L-purple.png",
+      "/skus/ATC1000L-red.png",
+      "/skus/ATC1000L-sangria.png",
+      "/skus/ATC1000L-white.png"
+    ],
+    "material": "",
+    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, side-seamed, tear-away label, contoured fit, #ATC1000L",
+    "garmentBrand": "ATC"
+  },
+  {
     "sku": "WT-9",
     "name": "Men’s The North Face Down Hybrid Jacket",
     "category": "Jackets",
@@ -273,7 +291,7 @@ export const allProducts = [
       "/skus/WT-9.png"
     ],
     "material": "",
-    "details": "Shell: 50D WindWall recycled polyester with non-PFC DWR finish; 550-fill goose down body with 200g Heatseeker Eco insulation at collar and yokes, stand collar, centre-front zip with inner storm flap and chin guard, zippered chest and hand pockets, The North Face logo, modern fit, #NF0A7V4F",
+    "details": "Shell: 50D WindWall recycled polyester with non-PFC DWR finish; 550-fill goose down body with 200g Heatseeker Eco insulation at collar and yokes, stand collar, centre-front zip with inner storm flap and chin guard, zippered chest and hand pockets, The North Face logo, modern fit, set-in sleeves with elasticated binding, #NF0A7V4F",
     "garmentBrand": "The North Face"
   },
   {
@@ -292,7 +310,7 @@ export const allProducts = [
       "/skus/WT-10.png"
     ],
     "material": "",
-    "details": "Shell: 50D WindWall recycled polyester with non-PFC DWR finish; 550-fill goose down body with 200g Heatseeker Eco insulation at collar and yokes, stand collar, centre-front zip with inner storm flap and chin guard, zippered hand pockets, elastic cuff gussets, The North Face logo, modern fit, #NF0A7V4G",
+    "details": "Shell: 50D WindWall recycled polyester with non-PFC DWR finish; 550-fill goose down body with 200g Heatseeker Eco insulation at collar and yokes, stand collar, centre-front zip with inner storm flap and chin guard, zippered hand pockets, elastic cuff gussets, The North Face logo, modern fit, set-in sleeves, #NF0A7V4G",
     "garmentBrand": "The North Face"
   },
   {
@@ -406,7 +424,7 @@ export const allProducts = [
       "/skus/18140-vintagenavy.png"
     ],
     "material": "",
-    "details": "50/50 recycled polyester/polyester french terry knit (209 gsm / 6.2 oz), #18140",
+    "details": "50/50 recycled polyester/polyester french terry knit (209 gsm / 6.2 oz), snag-resistant anti-pill matte finish, UPF 40+, convertible collar, reverse-coil centre-front zip, concealed zippered lower pockets, interior media pocket, removable no-contact keychain, #18140",
     "garmentBrand": "Trimark"
   },
   {
@@ -428,7 +446,7 @@ export const allProducts = [
       "/skus/98140-vintagenavy.png"
     ],
     "material": "",
-    "details": "50/50 recycled polyester/polyester french terry knit (209 gsm / 6.2 oz), #98140",
+    "details": "50/50 recycled polyester/polyester french terry knit (209 gsm / 6.2 oz), snag-resistant anti-pill matte finish, UPF 40+, convertible collar, reverse-coil centre-front zip, concealed zippered lower pockets, interior media pocket, removable no-contact keychain, thumb-exit cuffs, shaped seams and tapered waist, #98140",
     "garmentBrand": "Trimark"
   },
   {
@@ -480,34 +498,52 @@ export const allProducts = [
     "garmentBrand": "Nike"
   },
   {
-    "sku": "WT-18",
-    "name": "Men’s Under Armour Tech Polo",
+    "sku": "WT-5",
+    "name": "Unisex ATC Everyday Cotton Long Sleeve Tee",
     "category": "Shirts",
     "sizes": "S - 4XL",
     "badge": "",
     "colors": [
+      "#C8C9C7",
+      "#B1B3B3",
       "#262626",
-      "#53565f",
-      "#393e5d",
-      "#372c56",
-      "#c90a29",
-      "#0a3ba4",
-      "#f8f8f8"
+      "#9E652E",
+      "#18332F",
+      "#4B4F54",
+      "#041C2C",
+      "#672E45",
+      "#FA4616",
+      "#4C4084",
+      "#b02b2c",
+      "#1C57A5",
+      "#C6D219",
+      "#E0457B",
+      "#FFB81C",
+      "#FFFFFF"
     ],
-    "price": 69,
-    "img": "/skus/1370399-black.png",
+    "price": 20,
+    "img": "/skus/ATC1015-ashgrey.png",
     "imgs": [
-      "/skus/1370399-black.png",
-      "/skus/1370399-csgreylightheatherwhite.png",
-      "/skus/1370399-midnightnavywhite.png",
-      "/skus/1370399-purplewhite.png",
-      "/skus/1370399-redwhite.png",
-      "/skus/1370399-royalwhite.png",
-      "/skus/1370399-whitemodgrey.png"
+      "/skus/ATC1015-ashgrey.png",
+      "/skus/ATC1015-athleticheather.png",
+      "/skus/ATC1015-black.png",
+      "/skus/ATC1015-caramel.png",
+      "/skus/ATC1015-darkgreen.png",
+      "/skus/ATC1015-darkheathergrey.png",
+      "/skus/ATC1015-darknavy.png",
+      "/skus/ATC1015-maroon.png",
+      "/skus/ATC1015-orange.png",
+      "/skus/ATC1015-purple.png",
+      "/skus/ATC1015-red.png",
+      "/skus/ATC1015-royal.png",
+      "/skus/ATC1015-safetygreen.jpg",
+      "/skus/ATC1015-sangria.png",
+      "/skus/ATC1015-teamgold.png",
+      "/skus/ATC1015-white.png"
     ],
     "material": "",
-    "details": "Moisture-management properties, anti-odor technology, textured fabric that's soft, light and breathable, self-fabric collar, three-button placket, #1370399",
-    "garmentBrand": "Under Armour"
+    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, 1x1 rib collar and cuffs, double-needle hems, tear-away label, OEKO-TEX Standard 100, classic fit, #ATC1015",
+    "garmentBrand": "ATC"
   },
   {
     "sku": "WT-19",
@@ -662,7 +698,7 @@ export const allProducts = [
       "/skus/SF500-white.png"
     ],
     "material": "",
-    "details": "80/20 ring-spun cotton/polyester 2-end face fleece (8.4 oz), jersey-lined hood with flat drawcords, 1x1 spandex rib cuffs and band, dropped shoulder, double-needle topstitching, tear-away label, classic fit, #SF500",
+    "details": "80/20 ring-spun cotton/polyester 2-end face fleece (8.4 oz), jersey-lined hood with flat drawcords, 1x1 spandex rib cuffs and band, dropped shoulder, double-needle topstitching, tear-away label, classic fit, Dark Heather is 50/50 cotton/polyester, RS Sport Grey is 75/25 cotton/polyester, #SF500",
     "garmentBrand": "Gildan"
   },
   {
@@ -718,102 +754,6 @@ export const allProducts = [
     "garmentBrand": "Core 365"
   },
   {
-    "sku": "WT-27",
-    "name": "Unisex Cotton Tee",
-    "category": "Shirts",
-    "sizes": "S - 5XL",
-    "badge": "",
-    "colors": [
-      "#4C9FC8",
-      "#C8C9C7",
-      "#B1B3B3",
-      "#262626",
-      "#008C95",
-      "#18332F",
-      "#041C2C",
-      "#FFB500",
-      "#4C4084",
-      "#5576D1",
-      "#672E45",
-      "#FF8F6C",
-      "#b02b2c",
-      "#C6D219",
-      "#E0457B",
-      "#FFFFFF"
-    ],
-    "price": 15,
-    "img": "/skus/ATC1000-aquaticblue.png",
-    "imgs": [
-      "/skus/ATC1000-aquaticblue.png",
-      "/skus/ATC1000-ashgrey.png",
-      "/skus/ATC1000-athleticheather.png",
-      "/skus/ATC1000-black.png",
-      "/skus/ATC1000-brightaqua.png",
-      "/skus/ATC1000-darkgreen.png",
-      "/skus/ATC1000-darknavy.png",
-      "/skus/ATC1000-gold.png",
-      "/skus/ATC1000-heatherpurple.png",
-      "/skus/ATC1000-heatherroyal.png",
-      "/skus/ATC1000-maroon.png",
-      "/skus/ATC1000-neonorangeheather.png",
-      "/skus/ATC1000-red.png",
-      "/skus/no-photo.png",
-      "/skus/ATC1000-sangria.png",
-      "/skus/ATC1000-white.png"
-    ],
-    "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, tear-away label, classic fit, #ATC1000",
-    "garmentBrand": "ATC"
-  },
-  {
-    "sku": "WT-28",
-    "name": "Women’s Cotton Tee",
-    "category": "Shirts",
-    "sizes": "XS - 3XL",
-    "badge": "",
-    "colors": [
-      "#4C9FC8",
-      "#C8C9C7",
-      "#B1B3B3",
-      "#262626",
-      "#F8A3BC",
-      "#53565A",
-      "#FFB500",
-      "#3B4559",
-      "#5576D1",
-      "#00965E",
-      "#672E45",
-      "#FA4616",
-      "#4C4084",
-      "#b02b2c",
-      "#E0457B",
-      "#FFFFFF"
-    ],
-    "price": 15,
-    "img": "/skus/ATC1000L-aquaticblue.png",
-    "imgs": [
-      "/skus/ATC1000L-aquaticblue.png",
-      "/skus/ATC1000L-ashgrey.png",
-      "/skus/ATC1000L-athleticheather.png",
-      "/skus/ATC1000L-black.png",
-      "/skus/ATC1000L-candypink.png",
-      "/skus/ATC1000L-charcoal.png",
-      "/skus/ATC1000L-gold.png",
-      "/skus/ATC1000L-heathernavy.png",
-      "/skus/ATC1000L-heatherroyal.png",
-      "/skus/ATC1000L-kelly.png",
-      "/skus/ATC1000L-maroon.png",
-      "/skus/ATC1000L-orange.png",
-      "/skus/ATC1000L-purple.png",
-      "/skus/ATC1000L-red.png",
-      "/skus/ATC1000L-sangria.png",
-      "/skus/ATC1000L-white.png"
-    ],
-    "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns to reduce shrinkage, taped neck and shoulders, side-seamed, tear-away label, contoured fit, #ATC1000L",
-    "garmentBrand": "ATC"
-  },
-  {
     "sku": "WT-29",
     "name": "Women’s Devon & Jones CrownLux Performance – Plaited Polo",
     "category": "Shirts",
@@ -846,6 +786,70 @@ export const allProducts = [
     "material": "",
     "details": "5 oz / 172 gsm dual-sided mesh pique, 100% polyester face plaited to 60/40 poly/cotton back, moisture-wicking with UPF 15-39, flat-knit collar, open placket, curved back yoke with centre pleat, #DG20W",
     "garmentBrand": "Devon & Jones"
+  },
+  {
+    "sku": "WT-40",
+    "name": "Men’s Devon & Jones CrownLux Performance – Plaited Polo",
+    "category": "Shirts",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#262626",
+      "#5e2331",
+      "#22403a",
+      "#4a6a8a",
+      "#333F48",
+      "#1f2a44",
+      "#b02b2c",
+      "#1D4F91",
+      "#FFFFFF"
+    ],
+    "price": 38,
+    "img": "/skus/DG20-black.png",
+    "imgs": [
+      "/skus/DG20-black.png",
+      "/skus/DG20-burgundy.png",
+      "/skus/DG20-forest.png",
+      "/skus/DG20-frenchblue.png",
+      "/skus/DG20-graphite.png",
+      "/skus/DG20-navy.png",
+      "/skus/DG20-red.png",
+      "/skus/DG20-trueroyal.png",
+      "/skus/DG20-white.png"
+    ],
+    "material": "",
+    "details": "5 oz / 172 gsm dual-sided mesh pique, 100% polyester face plaited to 60/40 poly/cotton back, moisture-wicking with UPF 15-39, flat-knit collar, three-button placket with dyed-to-match buttons, #DG20",
+    "garmentBrand": "Devon & Jones"
+  },
+  {
+    "sku": "WT-3",
+    "name": "Women’s Under Armour Tech Polo",
+    "category": "Shirts",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#262626",
+      "#53565f",
+      "#393e5d",
+      "#372c56",
+      "#c90a29",
+      "#0a3ba4",
+      "#f8f8f8"
+    ],
+    "price": 69,
+    "img": "/skus/1370431-black.png",
+    "imgs": [
+      "/skus/1370431-black.png",
+      "/skus/1370431-csgreylightheatherwhite.png",
+      "/skus/1370431-midnightnavywhite.png",
+      "/skus/1370431-purplewhite.png",
+      "/skus/1370431-redwhite.png",
+      "/skus/1370431-royalwhite.png",
+      "/skus/1370431-whitemodgrey.png"
+    ],
+    "material": "",
+    "details": "100% polyester (5.3 oz), moisture-wicking, anti-odor, soft light breathable textured fabric, self-fabric collar, four-button placket, #1370431",
+    "garmentBrand": "Under Armour"
   },
   {
     "sku": "WT-30",
@@ -884,7 +888,7 @@ export const allProducts = [
       "/skus/17745-white.png"
     ],
     "material": "",
-    "details": "Woven twill, button-down collar, upper patch pocket (left chest), center-back box pleat, back yoke, flat-felled seams, contrast inner yoke, EZ-Care fabric, designed for heavy wear, #17745",
+    "details": "65/35 polyester/combed cotton woven twill (145 gsm / 4.3 oz), button-down collar, upper patch pocket (left chest), center-back box pleat, back yoke, flat-felled seams, contrast inner yoke, EZ-Care fabric, designed for heavy wear, centre-front button placket, dyed-to-match buttons, #17745",
     "garmentBrand": "Trimark"
   },
   {
@@ -924,7 +928,7 @@ export const allProducts = [
       "/skus/97744-white.png"
     ],
     "material": "",
-    "details": "Woven twill, button-down collar, upper patch pocket, adjustable one-button cuffs with single pleats, centre-back box pleat, back yoke, flat-felled seams, contrast inner yoke, dyed-to-match buttons, #97744",
+    "details": "65/35 polyester/combed cotton woven twill (145 gsm / 4.3 oz), button-down collar, upper patch pocket, adjustable one-button cuffs with single pleats, centre-back box pleat, back yoke, flat-felled seams, contrast inner yoke, dyed-to-match buttons, #97744",
     "garmentBrand": "Trimark"
   },
   {
@@ -964,7 +968,7 @@ export const allProducts = [
       "/skus/97745-white.png"
     ],
     "material": "",
-    "details": "Woven twill, shirt collar, centre-front button placket, dyed-to-match buttons, contrast inner yoke, flat-felled seams, shaped seams and tapered waist, back yoke, #97745",
+    "details": "65/35 polyester/combed cotton woven twill (145 gsm / 4.3 oz), shirt collar, centre-front button placket, dyed-to-match buttons, contrast inner yoke, flat-felled seams, shaped seams and tapered waist, back yoke, #97745",
     "garmentBrand": "Trimark"
   },
   {
@@ -1004,7 +1008,7 @@ export const allProducts = [
       "/skus/17744-white.png"
     ],
     "material": "",
-    "details": "Woven twill, button-down collar, left chest pocket, adjustable one-button cuffs with single pleats, center-back box pleat, back yoke, flat-felled seams, contrast inner yoke, EZ-Care fabric, #17744",
+    "details": "65/35 polyester/combed cotton woven twill (145 gsm / 4.3 oz), button-down collar, left chest pocket, adjustable one-button cuffs with single pleats, center-back box pleat, back yoke, flat-felled seams, contrast inner yoke, EZ-Care fabric, #17744",
     "garmentBrand": "Trimark"
   },
   {
@@ -1023,7 +1027,7 @@ export const allProducts = [
       "/skus/WT-34.png"
     ],
     "material": "",
-    "details": "Low-profile six-panel structured cap, lightweight brushed cotton twill, two-piece hook-and-loop fabric strap, one size, #i5000",
+    "details": "Low-profile six-panel structured cap, lightweight brushed cotton twill, two-piece hook-and-loop fabric strap, one size, pre-curved visor, #i5000",
     "garmentBrand": "Other"
   },
   {
@@ -1039,7 +1043,7 @@ export const allProducts = [
       "/skus/WT-35.png"
     ],
     "material": "",
-    "details": "100% acrylic knit toque, one size, #C105",
+    "details": "100% acrylic knit toque, one size, 1x1 rib knit, stretchy with great shape retention, #C105",
     "garmentBrand": "Other"
   },
   {
@@ -1049,13 +1053,13 @@ export const allProducts = [
     "sizes": "One Size",
     "badge": "",
     "colors": [],
-    "price": 74.99,
+    "price": 75,
     "img": "/skus/WT-36.png",
     "imgs": [
       "/skus/WT-36.png"
     ],
     "material": "",
-    "details": "98/2 cotton/spandex flex twill with stain-repellent finish, 360° stretch waist, fly front, 5-pocket upper, two cargo pockets with bellows, pencil pocket, reinforced pockets and trim, gusset crotch, riveted stress points, triple-stitched, #WP10",
+    "details": "98/2 cotton/spandex flex twill with stain-repellent finish, 360° stretch waist, fly front, 5-pocket upper, two cargo pockets with bellows, pencil pocket, reinforced pockets and trim, gusset crotch, riveted stress points, triple-stitched, five belt loops, #WP10",
     "garmentBrand": "Tough Duck"
   },
   {
@@ -1074,7 +1078,7 @@ export const allProducts = [
       "/skus/WT-37.png"
     ],
     "material": "",
-    "details": "100% knit cuff toque, one size, #C100",
+    "details": "100% acrylic knit cuff toque, one size, 3-inch folding cuff, 1x1 rib knit, stretchy with great shape retention, #C100",
     "garmentBrand": "Other"
   },
   {
@@ -1084,7 +1088,7 @@ export const allProducts = [
     "sizes": "28 - 46 waist",
     "badge": "",
     "colors": [],
-    "price": 74.99,
+    "price": 75,
     "img": "/skus/WT-38.png",
     "imgs": [
       "/skus/WT-38.png"
@@ -1118,38 +1122,34 @@ export const allProducts = [
     "garmentBrand": "Trimark"
   },
   {
-    "sku": "WT-40",
-    "name": "Men’s Devon & Jones CrownLux Performance – Plaited Polo",
+    "sku": "WT-18",
+    "name": "Men’s Under Armour Tech Polo",
     "category": "Shirts",
     "sizes": "S - 4XL",
     "badge": "",
     "colors": [
       "#262626",
-      "#5e2331",
-      "#22403a",
-      "#4a6a8a",
-      "#333F48",
-      "#1f2a44",
-      "#b02b2c",
-      "#1D4F91",
-      "#FFFFFF"
+      "#53565f",
+      "#393e5d",
+      "#372c56",
+      "#c90a29",
+      "#0a3ba4",
+      "#f8f8f8"
     ],
-    "price": 38,
-    "img": "/skus/DG20-black.png",
+    "price": 69,
+    "img": "/skus/1370399-black.png",
     "imgs": [
-      "/skus/DG20-black.png",
-      "/skus/DG20-burgundy.png",
-      "/skus/DG20-forest.png",
-      "/skus/DG20-frenchblue.png",
-      "/skus/DG20-graphite.png",
-      "/skus/DG20-navy.png",
-      "/skus/DG20-red.png",
-      "/skus/DG20-trueroyal.png",
-      "/skus/DG20-white.png"
+      "/skus/1370399-black.png",
+      "/skus/1370399-csgreylightheatherwhite.png",
+      "/skus/1370399-midnightnavywhite.png",
+      "/skus/1370399-purplewhite.png",
+      "/skus/1370399-redwhite.png",
+      "/skus/1370399-royalwhite.png",
+      "/skus/1370399-whitemodgrey.png"
     ],
     "material": "",
-    "details": "5 oz / 172 gsm dual-sided mesh pique, 100% polyester face plaited to 60/40 poly/cotton back, moisture-wicking with UPF 15-39, flat-knit collar, three-button placket with dyed-to-match buttons, #DG20",
-    "garmentBrand": "Devon & Jones"
+    "details": "Moisture-management properties, anti-odor technology, textured fabric that's soft, light and breathable, self-fabric collar, three-button placket, 100% polyester (5.3 oz), #1370399",
+    "garmentBrand": "Under Armour"
   },
   {
     "sku": "WT-41",
@@ -1325,7 +1325,7 @@ export const allProducts = [
       "/skus/WT-48.png"
     ],
     "material": "",
-    "details": "60/40 combed ring-spun cotton/polyester fleece (15.7 oz), jersey-lined hood with contrast drawstring, tear-away label, classic fit, #F2045",
+    "details": "60/40 combed ring-spun cotton/polyester fleece (15.7 oz), jersey-lined hood with contrast drawstring, tear-away label, classic fit, 3-end fleece, crossover neckline, silver metal drawstring grommets, front pouch pocket, device pocket, raglan sleeves, rib-knit cuffs and waistband, #F2045",
     "garmentBrand": "ATC"
   },
   {
@@ -1345,7 +1345,7 @@ export const allProducts = [
       "/skus/WT-49.png"
     ],
     "material": "",
-    "details": "#DR1499",
+    "details": "80/20 cotton/polyester (13.8 oz), cotton-jersey-lined three-panel hood with flat tonal drawstrings, crossover neckline, taped neck, set-in sleeves, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #DR1499",
     "garmentBrand": "Nike"
   },
   {
@@ -1371,7 +1371,7 @@ export const allProducts = [
       "/skus/WT-50.png"
     ],
     "material": "",
-    "details": "80/20 ring-spun cotton/polyester 2-end face fleece (8.4 oz), 1x1 spandex rib cuffs and band, dropped shoulder, double-needle topstitching, tear-away label, classic fit, #SF000",
+    "details": "80/20 ring-spun cotton/polyester 2-end face fleece (8.4 oz), 1x1 spandex rib cuffs and band, dropped shoulder, double-needle topstitching, tear-away label, classic fit, RS Sport Grey is 75/25 cotton/polyester, #SF000",
     "garmentBrand": "Gildan"
   },
   {
@@ -1397,7 +1397,7 @@ export const allProducts = [
       "/skus/99542-teamred.png"
     ],
     "material": "",
-    "details": "#99542",
+    "details": "100% polyester 290T woven shell (60 gsm / 1.8 oz) with water-resistant coating and DWR finish, 100% polyester lining, faux-down fill, dropped back hem, shaped seams and tapered waist, interior storm flap with chin guard, zippered lower pockets, contrast-bound hem and armholes, hi-vis back-shoulder panel, #99542",
     "garmentBrand": "Trimark"
   },
   {
@@ -1477,7 +1477,7 @@ export const allProducts = [
       "/skus/F2042-navyheather.jpg"
     ],
     "material": "",
-    "details": "60/40 combed ring-spun cotton/polyester fleece (15.7 oz), tear-away label, quarter-zip, #F2042",
+    "details": "60/40 combed ring-spun cotton/polyester fleece (15.7 oz), tear-away label, quarter-zip, 3-end fleece, raglan sleeves, rib-knit cuffs and collar and waistband, YKK silver metal zipper, classic fit, #F2042",
     "garmentBrand": "ATC"
   },
   {
@@ -1489,7 +1489,7 @@ export const allProducts = [
     "colors": [
       "#1a1a18"
     ],
-    "price": 79.99,
+    "price": 80,
     "img": "/skus/WT-55.png",
     "imgs": [
       "/skus/WT-55.png"
@@ -1513,7 +1513,7 @@ export const allProducts = [
       "/skus/i8502-black.png"
     ],
     "material": "",
-    "details": "Mid-profile structured trucker cap, shapeable pre-curved visor, UV protection, moisture wicking, 110 Technology® sweatband, adjustable plastic snapback, grey under visor, #i8502 Blk/Blk",
+    "details": "Mid-profile structured trucker cap, shapeable pre-curved visor, UV protection, moisture wicking, 110 Technology® sweatband, adjustable plastic snapback, grey under visor, poly/spandex blend with performance mesh, #i8502 Blk/Blk",
     "garmentBrand": "Cap America"
   },
   {
@@ -1565,12 +1565,12 @@ export const allProducts = [
       "/skus/WT-58.png"
     ],
     "material": "",
-    "details": "50/50 cotton/polyester (10.5 oz), loose fit, three-piece drawcord hood, front hand-warmer pocket, spandex-reinforced rib cuffs and waistband, triple-stitched seams, Carhartt sleeve logo and pocket patch, #K288",
+    "details": "50/50 cotton/polyester (10.5 oz), loose fit, three-piece drawcord hood, front hand-warmer pocket, spandex-reinforced rib cuffs and waistband, triple-stitched seams, Carhartt sleeve logo and pocket patch, Heather Gray is 70/30 cotton/polyester, #K288",
     "garmentBrand": "Carhartt"
   },
   {
     "sku": "WT-59",
-    "name": "Cotton Canvas Hi-Vis Vest",
+    "name": "Cotton Canvas Vest",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1582,11 +1582,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "100% cotton canvas (330 gsm / 9.7 oz) with water-repellent finish, polyester sherpa lining, rib-knit collar and side inserts, kangaroo and interior chest pockets, YKK zipper, 4\" hi-vis band with 2\" reflective tape front and back, meets CSA, #L01295-BLA-S",
+    "hiVis": true,
     "garmentBrand": "Canada Sportswear"
   },
   {
     "sku": "WT-60",
-    "name": "6323JB Open Road® 150D Jacket High Visibility, Rainwear",
+    "name": "Open Road® 150D Rainwear Jacket",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1598,11 +1599,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "150D Open Road rainwear jacket, adjustable cuffs, detachable snap-off hood, front and back venting, dual reflective chest straps, mesh upper-back lining, two sealed pockets, #6323JB",
+    "hiVis": true,
     "garmentBrand": "Viking"
   },
   {
     "sku": "WT-61",
-    "name": "Hi-Vis Quilted Freezer Jacket",
+    "name": "Quilted Freezer Jacket",
     "category": "Work Wear",
     "sizes": "S - 5XL",
     "badge": "",
@@ -1616,11 +1618,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "Diamond-quilted polyester with 3.5 oz (120 gsm) insulation, double-stitched StarTech reflective tape, rib-knit gusseted action back, micro-fleece collar, #P5017",
+    "hiVis": true,
     "garmentBrand": "Pioneer"
   },
   {
     "sku": "WT-62",
-    "name": "Hi-Vis Bird’s-Eye Safety T-Shirt",
+    "name": "Bird’s-Eye Safety T-Shirt",
     "category": "Work Wear",
     "sizes": "XS / S / M / L / XL / 2XL / 4XL / 5XL",
     "badge": "",
@@ -1634,11 +1637,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "Bird's-Eye moisture-wicking knit, breathable, StarTech reflective tape, front chest pocket with hook-and-loop, radiophone clip strap, #6992",
+    "hiVis": true,
     "garmentBrand": "Pioneer"
   },
   {
     "sku": "WT-63",
-    "name": "Hi Vis -Fairway COTTON-POLY JERSEY POLO",
+    "name": "Fairway Cotton-Poly Jersey Polo",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1650,11 +1654,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "50/50 cotton/recycled-polyester carbon-peached jersey (4.7 oz), soft hand, self-fabric collar with contrast inner collar, side-seam splits, #S05750",
+    "hiVis": true,
     "garmentBrand": "Other"
   },
   {
     "sku": "WT-64",
-    "name": "6421BK Viking® Cotton-Lined Safety Hoodie",
+    "name": "Cotton-Lined Safety Hoodie",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1666,11 +1671,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "420 gsm two-layer polyester/cotton jersey fleece, cotton-lined, tear-away three-piece hood with drawstring and barrel-locks, dual reflective chest straps, full-zip, two front pockets, rib-knit cuffs and waistband, 2\" Vi-brance reflective on 4\" contrast tape (WCB/Worksafe/DOT), #6421BK",
+    "hiVis": true,
     "garmentBrand": "Viking"
   },
   {
     "sku": "WT-65",
-    "name": "6420BK Viking® Safety Fleece Hoodie",
+    "name": "Safety Fleece Hoodie",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1682,15 +1688,18 @@ export const allProducts = [
     ],
     "material": "",
     "details": "260 gsm anti-pill polyester fleece, full hood with drawstring, dual reflective chest straps, taffeta-lined sleeves, two front pockets, left-chest phone pocket, elastic cuffs and waistband, tear-away hood, UPF 50+, 2\" Vi-brance reflective on 4\" contrast tape (WCB/Worksafe/DOT), #6420BK",
+    "hiVis": true,
     "garmentBrand": "Viking"
   },
   {
     "sku": "WT-66",
-    "name": "Black Hi-Viz Micro Fleece Zip Hoodie",
+    "name": "Micro Fleece Zip Hoodie",
     "category": "Work Wear",
     "sizes": "S - 5XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 80,
     "img": "/skus/WT-66.png",
     "imgs": [
@@ -1698,6 +1707,7 @@ export const allProducts = [
     ],
     "material": "",
     "details": "7 oz (240 gsm) micro-fleece, 4-way stretch, CSA Z96-22 Class 1 Level 2 / ANSI 107 Class 1, StarTech reflective tape, full-zip, detachable drawstring hood, elastic cuffs and hem, two slash pockets, two radiophone clip straps, #6942",
+    "hiVis": true,
     "garmentBrand": "Pioneer"
   },
   {
@@ -1713,12 +1723,13 @@ export const allProducts = [
       "/skus/WT-67.png"
     ],
     "material": "",
-    "details": "150D polyester twill surveyor vest, double-hemstitched pockets and seams, brass snaps and grommets, mesh side vents, dual reflective chest straps, cell/radio pocket, D-ring slot, 14\" zippered back pack, 8 pockets (5 outer, 3 inner), ruler slot, 2\" Vi-brance reflective on 4\" contrast tape (WCB/Worksafe/DOT), #6165BK",
+    "details": "150D polyester twill surveyor vest, double-hemstitched pockets and seams, brass snaps and grommets, mesh side vents, dual reflective chest straps, cell/radio pocket, D-ring slot, 14\" zippered back pack, 8 pockets (5 outer, 3 inner), ruler slot, 2\" Vi-brance reflective on 4\" contrast tape (WCB/Worksafe/DOT), hook-and-loop pocket closures, #6165BK",
+    "hiVis": true,
     "garmentBrand": "Viking"
   },
   {
     "sku": "WT-68",
-    "name": "Women’s Hi-Vis Tricot Poly Interlock Safety Vest – Zipper Closure",
+    "name": "Women’s Tricot Poly Interlock Safety Vest – Zipper Closure",
     "category": "Work Wear",
     "sizes": "XS - 3XL",
     "badge": "",
@@ -1730,6 +1741,7 @@ export const allProducts = [
     ],
     "material": "",
     "details": "Tricot polyester, tapered waist and flared bottom tailored for women, StarTech reflective tape, 9 pockets incl. ID and phone, full-zip front, radiophone clip strap, #139BK",
+    "hiVis": true,
     "garmentBrand": "Pioneer"
   },
   {
@@ -1749,11 +1761,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "Oxford front with full mesh back for breathability, StarTech reflective tape, bottom map pouch, 12 pockets, full-zip, ID pocket with window, D-ring harness access, #6937",
+    "hiVis": true,
     "garmentBrand": "Pioneer"
   },
   {
     "sku": "WT-70",
-    "name": "6328JB Viking Handyman® 7in1 Jacket",
+    "name": "Handyman® 7-in-1 Jacket",
     "category": "Work Wear",
     "sizes": "S - 5XL",
     "badge": "",
@@ -1765,11 +1778,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "7-in-1 convertible jacket (outer, inner, reversible hi-vis, sleeveless vest, zip-off vest combinations), detachable drawcord hood, chest and storage pockets plus inner cell pocket, side zip vents, dual reflective chest straps, heavy-duty zipper with storm flap, embroidery zipper included, #6328JB",
+    "hiVis": true,
     "garmentBrand": "Viking"
   },
   {
     "sku": "WT-71",
-    "name": "Hi vis Fleece unlined safety hoodie",
+    "name": "Fleece Unlined Safety Hoodie",
     "category": "Work Wear",
     "sizes": "S - 5XL",
     "badge": "",
@@ -1783,11 +1797,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "100% polyester anti-pill fleece (280 gsm) with DWR finish, 3M Scotchlite 2\" reflective on 4\" contrast backing, full-zip, quick-release hood with snaps and drawcord, lower pouch pockets, rib-knit cuffs and waist, #S494",
+    "hiVis": true,
     "garmentBrand": "Other"
   },
   {
     "sku": "WT-72",
-    "name": "Hi-Vis quilted vest",
+    "name": "Quilted Vest",
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1800,12 +1815,13 @@ export const allProducts = [
       "/skus/WT-72.png"
     ],
     "material": "",
-    "details": "#SV05BK",
+    "details": "100% polyester shell with durable water-repellent finish, quilted 3 oz polyester insulation, 3M Scotchlite reflective on 4\" contrast backing, YKK front zipper, rib-knit collar, drop back, inside pocket, #SV05BK",
+    "hiVis": true,
     "garmentBrand": "Other"
   },
   {
     "sku": "WT-73",
-    "name": "Hi Vis Men’s Ultra cotton long sleeve Pocket t-shirt",
+    "name": "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt",
     "category": "Work Wear",
     "sizes": "XS - 4XL",
     "badge": "",
@@ -1849,11 +1865,12 @@ export const allProducts = [
     ],
     "material": "",
     "details": "100% pre-shrunk cotton long-sleeve pocket tee, 2\" silver heat-transfer tape on arms and front with diagonal X on back, reinforced neck and shoulder seams, seamless ribbed neck, #2400",
+    "hiVis": true,
     "garmentBrand": "Gildan"
   },
   {
     "sku": "WT-74",
-    "name": "Hi-Vis ultra cotton pocketed t-shirt",
+    "name": "Ultra Cotton Pocket T-Shirt",
     "category": "Work Wear",
     "sizes": "S - 5XL",
     "badge": "",
@@ -1897,6 +1914,7 @@ export const allProducts = [
     ],
     "material": "",
     "details": "100% pre-shrunk cotton pocket tee, 2\" silver heat-transfer tape on arms and front with diagonal X on back, reinforced neck and shoulder seams, seamless ribbed neck, #2300",
+    "hiVis": true,
     "garmentBrand": "Gildan"
   },
   {
@@ -1914,7 +1932,7 @@ export const allProducts = [
       "/skus/WT-75.png"
     ],
     "material": "",
-    "details": "New Balance Cremorne low, composite safety toe, Fresh Foam cushioning, slip- and heat-resistant outsole, electrical-hazard rated, wicking mesh lining, women's, #NBWUFCCEHBG",
+    "details": "New Balance Cremorne low, composite safety toe, Fresh Foam cushioning, slip- and heat-resistant outsole, electrical-hazard rated, wicking mesh lining, women's, debris-free construction, #NBWUFCCEHBG",
     "garmentBrand": "New Balance"
   },
   {
@@ -1932,7 +1950,7 @@ export const allProducts = [
       "/skus/WT-76.png"
     ],
     "material": "",
-    "details": "New Balance Fresh Foam Cremorne low, composite toe, CSA-approved, Fresh Foam midsole, slip- and heat-resistant outsole, ESR protection, reinforced heel counter, ETPU comfort insert, lightweight anti-perforation midsole, men's, #MCFCEHPBG",
+    "details": "New Balance Fresh Foam Cremorne low, composite toe, CSA-approved, Fresh Foam midsole, slip- and heat-resistant outsole, ESR protection, reinforced heel counter, ETPU comfort insert, lightweight anti-perforation midsole, men's, heel and tongue pull tabs, #MCFCEHPBG",
     "garmentBrand": "New Balance"
   },
   {
@@ -1966,7 +1984,7 @@ export const allProducts = [
       "/skus/WT-78.png"
     ],
     "material": "",
-    "details": "Timberland PRO Intercept, asymmetrical steel toe, EH-resistant sole, PRO Flex grooved sole, steel puncture plate, injection-molded EVA midsole, breathable abrasion-resistant mesh upper, Microban treatment, cement construction, #TB0A5ZX3001",
+    "details": "Timberland PRO Intercept, asymmetrical steel toe, EH-resistant sole, PRO Flex grooved sole, steel puncture plate, injection-molded EVA midsole, breathable abrasion-resistant mesh upper, Microban treatment, cement construction, moisture-wicking lining, 24/7 Comfort Platform, #TB0A5ZX3001",
     "garmentBrand": "Timberland"
   },
   {
@@ -1982,7 +2000,7 @@ export const allProducts = [
       "/skus/WT-79.png"
     ],
     "material": "",
-    "details": "Timberland PRO Intercept on a women's last, asymmetrical steel toe, EH-resistant sole, PRO Flex grooved sole, steel puncture plate, injection-molded EVA midsole, breathable abrasion-resistant mesh upper, Microban treatment, cement construction, #TB0A632U001",
+    "details": "Timberland PRO Intercept on a women's last, asymmetrical steel toe, EH-resistant sole, PRO Flex grooved sole, steel puncture plate, injection-molded EVA midsole, breathable abrasion-resistant mesh upper, Microban treatment, cement construction, moisture-wicking lining, 24/7 Comfort Platform, #TB0A632U001",
     "garmentBrand": "Timberland"
   },
   {
@@ -1994,13 +2012,13 @@ export const allProducts = [
     "colors": [
       "#1a1a18"
     ],
-    "price": 239.99,
+    "price": 240,
     "img": "/skus/WT-80.png",
     "imgs": [
       "/skus/WT-80.png"
     ],
     "material": "",
-    "details": "Blundstone 163, weatherproof leather upper fused to non-slip PU sole, CSA Green Patch steel toe, Kevlar shank, TPU outsole, removable cushioned footbed, slip-on, UK sizing, #163",
+    "details": "Blundstone 163, weatherproof leather upper fused to non-slip PU sole, CSA Green Patch steel toe, Kevlar shank, TPU outsole, removable cushioned footbed, slip-on, UK sizing, twin elastic gore sides, medium width, #163",
     "garmentBrand": "Blundstone"
   },
   {
@@ -2012,13 +2030,13 @@ export const allProducts = [
     "colors": [
       "#6b3f2a"
     ],
-    "price": 239.99,
+    "price": 240,
     "img": "/skus/WT-81.png",
     "imgs": [
       "/skus/WT-81.png"
     ],
     "material": "",
-    "details": "Blundstone 180, 6\" height, CSA Grade 1 toe cap, 2.5mm weatherproof breathable leather, dual-density PU midsole with TPU outsole, Lenzi puncture-resistant midsole, XRD footbed, heat/slip/oil/acid/EH-resistant sole, injection-molded, unisex, #180",
+    "details": "Blundstone 180, 6\" height, CSA Grade 1 toe cap, 2.5mm weatherproof breathable leather, dual-density PU midsole with TPU outsole, Lenzi puncture-resistant midsole, XRD footbed, heat/slip/oil/acid/EH-resistant sole, injection-molded, unisex, heat-formed heel for a snug fit, #180",
     "garmentBrand": "Blundstone"
   },
   {
@@ -2038,6 +2056,117 @@ export const allProducts = [
     "material": "",
     "details": "Blundstone XFR 962, CSA-approved, waxy rustic brown, steel toe with rubber toe guard, thick grippy rubber lug sole, arched impact-absorbing insole, Chelsea height, #962",
     "garmentBrand": "Blundstone"
+  },
+  {
+    "sku": "WT-83",
+    "name": "Safety Driver’s Jacket",
+    "category": "Work Wear",
+    "sizes": "S - 4XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 98,
+    "img": "/skus/WT-83.png",
+    "imgs": [
+      "/skus/WT-83.png"
+    ],
+    "material": "",
+    "details": "Fluorescent 100% polyester ripstop shell with polyurethane coating, tear-resistant and windproof, water-resistant up to 5000 mm with fully seam-sealed construction, 5.9 oz (200 g/m) 100% polyester insulation, waist-length with a straight hem for getting in and out of vehicles, two front lower welt pockets, three-piece quick-release snap-off hood with drawstring, #SJ50",
+    "hiVis": true,
+    "garmentBrand": "Other"
+  },
+  {
+    "sku": "WT-84",
+    "name": "Paramount Cotton Longsleeve Tee",
+    "category": "Work Wear",
+    "sizes": "XS - 4XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 35,
+    "img": "/skus/WT-84.png",
+    "imgs": [
+      "/skus/WT-84.png"
+    ],
+    "material": "",
+    "details": "100% cotton jersey, rib knit neckline with spandex for shape retention, chest pocket, 2\" retroreflective stripe with 4\" fluorescent background stripe on front and back body and sleeves, meets CSA standards, side seamed, #S05995",
+    "hiVis": true,
+    "garmentBrand": "Canada Sportswear"
+  },
+  {
+    "sku": "WT-85",
+    "name": "Optimum Cotton T-Shirt",
+    "category": "Work Wear",
+    "sizes": "XS - 4XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 32,
+    "img": "/skus/WT-85.png",
+    "imgs": [
+      "/skus/WT-85.png"
+    ],
+    "material": "",
+    "details": "180 gsm (5.3 oz) 100% cotton jersey, rib knit neckline with spandex for shape retention, chest pocket, 2\" retroreflective stripe with 4\" fluorescent background stripe on front and back body and sleeves, meets CSA standards, side seamed, #S05990",
+    "hiVis": true,
+    "garmentBrand": "Canada Sportswear"
+  },
+  {
+    "sku": "WT-86",
+    "name": "Ladies Everyday Cotton T-Shirt",
+    "category": "Work Wear",
+    "sizes": "XS - 4XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 37,
+    "img": "/skus/WT-86.png",
+    "imgs": [
+      "/skus/WT-86.png"
+    ],
+    "material": "",
+    "details": "ATC Everyday Cotton ladies tee with hi-vis striping, 100% cotton (5.5 oz / 185 gsm), compacted yarns to minimize shrinkage, taped neck and shoulders, tear-away label, double needle cover stitch at collar sleeve and bottom hem, 1x1 rib knit collar, side seamed, contoured classic fit, #ATC100L",
+    "hiVis": true,
+    "garmentBrand": "ATC"
+  },
+  {
+    "sku": "WT-87",
+    "name": "Nike Heritage Cotton Twill Cap",
+    "category": "Hats",
+    "sizes": "S-M / M-L / L-XL",
+    "badge": "",
+    "colors": [
+      "#1a1a18"
+    ],
+    "price": 44,
+    "img": "/skus/WT-87.png",
+    "imgs": [
+      "/skus/WT-87.png"
+    ],
+    "material": "",
+    "details": "100% organic cotton twill, 6-panel, mid profile, unstructured, adjustable self-fabric closure with buckle in three size ranges, contrast embroidered Swoosh logo on left side, #NKFB5677",
+    "garmentBrand": "Nike"
+  },
+  {
+    "sku": "WT-88",
+    "name": "Pioneer Yukon 7-in-1 Waterproof Winter Safety Parka",
+    "category": "Work Wear",
+    "sizes": "S - 5XL",
+    "badge": "",
+    "colors": [],
+    "price": 198,
+    "img": "/skus/WT-88.png",
+    "imgs": [
+      "/skus/WT-88.png"
+    ],
+    "material": "",
+    "details": "7-in-1 winter safety parka worn as a full system or broken down into a jacket or vest, polyurethane-coated Oxford outer with seam-sealed construction for water and wind resistance, black quilted taffeta lining, black bottom design helps hide dirt, zippered sleeves convert the jacket to a vest, hi-vis styles reverse to black, #5058",
+    "hiVis": true,
+    "garmentBrand": "Pioneer"
   }
 ];
 
@@ -2079,7 +2208,7 @@ const smColorNames: Record<string, Record<string, string>> = {
   "#4C4084": { en: "Purple", fr: "Purple" },
   "#b02b2c": { en: "Red", fr: "Red" },
   "#1C57A5": { en: "Royal", fr: "Royal" },
-  "#C6D219": { en: "^Safety Green", fr: "^Safety Green" },
+  "#C6D219": { en: "Safety Green", fr: "Safety Green" },
   "#E0457B": { en: "Sangria", fr: "Sangria" },
   "#FFB81C": { en: "Team Gold", fr: "Team Gold" },
   "#63666A": { en: "Coal Grey", fr: "Coal Grey" },
@@ -2140,7 +2269,7 @@ const smColorNames: Record<string, Record<string, string>> = {
   "#153a81": { en: "New Royal", fr: "New Royal" },
   "#7f8684": { en: "Steel Grey", fr: "Steel Grey" },
   "#0e347b": { en: "Royal Blue", fr: "Royal Blue" },
-  "#b6e021": { en: "^Safety Green", fr: "^Safety Green" },
+  "#b6e021": { en: "Safety Green", fr: "Safety Green" },
   "#a0a0a0": { en: "Grey", fr: "Grey" },
   "#2c3e50": { en: "Navy", fr: "Navy" },
   "#5a2733": { en: "Maroon", fr: "Maroon" },

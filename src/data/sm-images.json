@@ -83,7 +83,7 @@
       "/skus/ATC1015-purple.png",
       "/skus/ATC1015-red.png",
       "/skus/ATC1015-royal.png",
-      "",
+      "/skus/ATC1015-safetygreen.jpg",
       "/skus/ATC1015-sangria.png",
       "/skus/ATC1015-teamgold.png",
       "/skus/ATC1015-white.png"
@@ -495,7 +495,7 @@
       "/skus/ATC1000-maroon.png",
       "/skus/ATC1000-neonorangeheather.png",
       "/skus/ATC1000-red.png",
-      "",
+      "/skus/ATC1000-safetygreen.jpg",
       "/skus/ATC1000-sangria.png",
       "/skus/ATC1000-white.png"
     ],
@@ -1305,5 +1305,61 @@
     "names": {},
     "productPhoto": "/skus/WT-82.png",
     "brand": "Blundstone"
+  },
+  "WT-83": {
+    "imgs": [
+      ""
+    ],
+    "names": {
+      "#1a1a18": "Black"
+    },
+    "productPhoto": "/skus/WT-83.png",
+    "brand": "Other"
+  },
+  "WT-84": {
+    "imgs": [
+      ""
+    ],
+    "names": {
+      "#1a1a18": "Black"
+    },
+    "productPhoto": "/skus/WT-84.png",
+    "brand": "Canada Sportswear"
+  },
+  "WT-85": {
+    "imgs": [
+      ""
+    ],
+    "names": {
+      "#1a1a18": "Black"
+    },
+    "productPhoto": "/skus/WT-85.png",
+    "brand": "Canada Sportswear"
+  },
+  "WT-86": {
+    "imgs": [
+      ""
+    ],
+    "names": {
+      "#1a1a18": "Black"
+    },
+    "productPhoto": "/skus/WT-86.png",
+    "brand": "ATC"
+  },
+  "WT-87": {
+    "imgs": [
+      ""
+    ],
+    "names": {
+      "#1a1a18": "Black"
+    },
+    "productPhoto": "/skus/WT-87.png",
+    "brand": "Nike"
+  },
+  "WT-88": {
+    "imgs": [],
+    "names": {},
+    "productPhoto": "/skus/WT-88.png",
+    "brand": "Pioneer"
   }
 }

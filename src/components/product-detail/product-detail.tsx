@@ -3,9 +3,32 @@ import { Carousel } from "@qwik-ui/headless";
 import { Link, useLocation } from "@builder.io/qwik-city";
 import { LocaleContext, t } from "../../i18n";
 import { allProducts, colorName, categoryLabel } from "../../routes/apparel/products";
-import { expandSizes, sortColorsWhiteLast } from "../../routes/apparel/utils";
+import { detailBullets, expandSizes, sortColorsWhiteLast } from "../../routes/apparel/utils";
 import { LoginTypeContext } from "../../routes/layout";
-import { ELECTRICAL_SKUS, swatchOrder, ProductCard } from "../product-catalog/product-catalog";
+import { ELECTRICAL_SKUS, swatchOrder, ProductCard, brandOf, stripBrand } from "../product-catalog/product-catalog";
+
+// Brand tab logos on the product photo. withName: the logo is a mark only, so
+// the brand name is shown beside it; otherwise the logo is the wordmark.
+const PDP_BRAND_LOGOS: Record<string, { src: string; slug: string; withName: boolean; w: number; h: number }> = {
+  Nike: { src: "/brand-logos/nike.svg", slug: "nike", withName: true, w: 38, h: 14 },
+  Carhartt: { src: "/brand-logos/carhartt.svg", slug: "carhartt", withName: true, w: 27, h: 28 },
+  Columbia: { src: "/brand-logos/columbia.svg", slug: "columbia", withName: false, w: 101, h: 18 },
+  "The North Face": { src: "/brand-logos/tnf.svg", slug: "tnf", withName: false, w: 68, h: 31 },
+  // Scraped from Wikimedia Commons and the brands' / distributors' own sites.
+  "Under Armour": { src: "/brand-logos/underarmour.svg", slug: "ua", withName: true, w: 36, h: 22 },
+  "New Balance": { src: "/brand-logos/newbalance.svg", slug: "wordmark", withName: false, w: 54, h: 30 },
+  Gildan: { src: "/brand-logos/gildan.svg", slug: "wordmark", withName: false, w: 78, h: 16 },
+  Timberland: { src: "/brand-logos/timberland.svg", slug: "wordmark", withName: false, w: 84, h: 19 },
+  Blundstone: { src: "/brand-logos/blundstone.png", slug: "wordmark", withName: false, w: 75, h: 20 },
+  "Canada Sportswear": { src: "/brand-logos/canadasportswear.png", slug: "wordmark", withName: false, w: 60, h: 24 },
+  "Cap America": { src: "/brand-logos/capamerica.png", slug: "wordmark", withName: false, w: 84, h: 19 },
+  "Devon & Jones": { src: "/brand-logos/devonjones.png", slug: "wordmark", withName: false, w: 106, h: 17 },
+  Harriton: { src: "/brand-logos/harriton.png", slug: "harriton", withName: true, w: 27, h: 27 },
+  "North End": { src: "/brand-logos/northend.png", slug: "wordmark", withName: false, w: 59, h: 19 },
+  "Tough Duck": { src: "/brand-logos/toughduck.png", slug: "wordmark", withName: false, w: 119, h: 14 },
+  Trimark: { src: "/brand-logos/trimark.png", slug: "wordmark", withName: false, w: 107, h: 14 },
+  Viking: { src: "/brand-logos/viking.png", slug: "wordmark", withName: false, w: 61, h: 19 },
+};
 import { ProductImage } from "../product-image/product-image";
 import { LogoSlide } from "../logo-overlay/logo-slide";
 import { getLogoConfig, logoAsset, type LogoPosition, type LogoStyle, type LogoBox } from "../../data/logo-placements";
@@ -597,6 +620,27 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   const backLabel = loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value);
   const catLabel = categoryLabel(tabCategory, locale.value);
 
+  // Breadcrumb bar: the product code never runs past the bar's edge — it gets
+  // a little smaller (down to 70%) if the bar is too narrow (mobile narrow).
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    track(() => product.value?.sku);
+    const fit = () => {
+      const bar = document.querySelector(".pdp-breadcrumb") as HTMLElement | null;
+      const code = bar?.querySelector(".pdp-breadcrumb__sku") as HTMLElement | null;
+      if (!bar || !code) return;
+      code.style.fontSize = "";
+      const over = () => bar.scrollWidth > bar.clientWidth + 0.5 || code.getBoundingClientRect().right > bar.getBoundingClientRect().right + 0.5;
+      const base = parseFloat(getComputedStyle(code).fontSize);
+      let px = base; let guard = 0;
+      while (over() && px > base * 0.7 && guard++ < 40) { px -= 0.25; code.style.fontSize = `${px}px`; }
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    window.addEventListener("resize", fit);
+    cleanup(() => window.removeEventListener("resize", fit));
+  });
+
   return (
     <div class={`apparel-catalog ${inFrame ? "apparel-catalog--inframe" : ""}`} id={inFrame ? undefined : "products"}>
       {inFrame ? (
@@ -617,7 +661,12 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
               </>
             ) : catLabel}
           </Link>
-          <span class="pdp-breadcrumb__sku">{p.sku}</span>
+          {/* The product's own code (the "#…" at the end of its details, e.g.
+              #102208 or #2000 / #2000T), falling back to the site SKU. */}
+          <span class="pdp-breadcrumb__sku">{(() => {
+            const codes = ((p as any).details || "").match(/#[A-Za-z0-9][A-Za-z0-9-]*/g) as string[] | null;
+            return codes && codes.length ? codes.map((c) => c.slice(1)).join(" / ") : p.sku;
+          })()}</span>
           {hasMultipleImgs && (
             <button
               class="pdp-breadcrumb__view"
@@ -731,6 +780,19 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                   {t("product.specsheet.pdf", locale.value)}
                 </a>
               )}
+              {/* The brand tab on the photo's bottom-left corner, rising out of
+                  the area below — as on the product cards. */}
+              {brandOf(p) && PDP_BRAND_LOGOS[brandOf(p) as string] && (() => {
+                // Logo only: the brand name is in the product title beside the
+                // photo. Brands with no logo file get no tab.
+                const brand = brandOf(p) as string;
+                const logo = PDP_BRAND_LOGOS[brand];
+                return (
+                  <span class={`pdp-brand-chip pdp-brand-chip--${logo.slug}`}>
+                    <img class="pdp-brand-chip__logo" src={logo.src} alt={brand} width={logo.w} height={logo.h} />
+                  </span>
+                );
+              })()}
               {slideCount > 1 && (
                 <div class="product-carousel__indicators">
                   {Array.from({ length: slideCount }).map((_, i) => (
@@ -759,7 +821,15 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
           </div>
           <div class="product-modal__details">
-            <h2 class="product-modal__name">{p.name}</h2>
+            <h2 class="product-modal__name">
+              {brandOf(p) ? (
+                <>
+                  {/* The brand's logo is on the photo, so the title drops the brand name;
+                      brands with no logo keep it in the title. */}
+                  {PDP_BRAND_LOGOS[brandOf(p) as string] ? stripBrand(p.name, brandOf(p)) : p.name}
+                </>
+              ) : p.name}
+            </h2>
             {!hidePrice && (() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
               // variant toggle (getVariantMap) or a tall-suffixed size token.
@@ -777,10 +847,13 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 <strong>{t("modal.material", locale.value)}:</strong> {p.material}
               </div>
             )}
+            {/* Related detail fragments are grouped into a few fuller bullets
+                (fabric, performance, safety, build, pockets, extras) — see
+                detailBullets. One column: the grouped bullets are full lines. */}
             {p.details && (
-              <ul class={`product-modal__details-list ${p.details.split(",").length <= 2 ? "product-modal__details-list--single" : ""}`}>
-                {p.details.split(",").map((detail, i) => (
-                  <li key={i}>{detail.trim()}</li>
+              <ul class="product-modal__details-list product-modal__details-list--single">
+                {detailBullets(p.details, p.name).map((detail, i) => (
+                  <li key={i}>{detail}</li>
                 ))}
               </ul>
             )}
@@ -913,10 +986,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 </div>
               </div>
             )}
+            {(p as { hiVis?: boolean }).hiVis && p.colors.length === 0 && <div class="product-modal__field"><span class="pdp-hivis">Hi-Vis</span></div>}
             <div class="product-modal__color-qty-row">
             {p.colors.length > 0 && !logoActive && (
               <div class="product-modal__field">
-                <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}</label>
+                <label class="product-modal__label">{t("modal.color", locale.value)}{selectedColor.value && <span class="product-modal__color-inline"> — {colorName(selectedColor.value, locale.value)}</span>}{(p as { hiVis?: boolean }).hiVis && <span class="pdp-hivis pdp-hivis--inline">Hi-Vis</span>}</label>
                 <div class="product-modal__options">
                   {swatchOrder(p.colors).map((color) => (
                     <button

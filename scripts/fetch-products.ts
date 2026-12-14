@@ -21,7 +21,7 @@ async function fetchAndWrite() {
   // truth for most fields, but these title/category tweaks live here so they
   // survive every regeneration — editing products.ts directly does NOT persist
   // (this script overwrites it on every build). Update the DB to retire one.
-  const OVERRIDES: Record<string, Partial<{ name: string; category: string; sizes: string; img: string; details: string; price: number }>> = {
+  const OVERRIDES: Record<string, Partial<{ name: string; category: string; sizes: string; img: string; details: string; price: number; colors: string[] }>> = {
     // Team Tech half-/quarter-zip pullovers are sweaters, not T-shirts. (Set
     // here, not in the DB — the DB is shared with the old Wills site.)
     "WT-2": { category: "Sweaters" },
@@ -35,7 +35,87 @@ async function fetchAndWrite() {
     "WT-32": { category: "Dress Shirts" },  // Women's Stirling SS Shirt
     "WT-31": { category: "Dress Shirts" },  // Women's Wilshire LS Shirt
     "WT-33": { category: "Dress Shirts" },  // Men's Wilshire LS Shirt
+    // Hi-vis line: "Hi-Vis" is shown as a tag by the colour swatches (HI_VIS
+    // below), not in the name; style codes and the Viking brand name (already
+    // on the brand chip / logo) are left out of the names too.
+    "WT-59": { name: "Cotton Canvas Vest" },
+    "WT-60": { name: "Open Road® 150D Rainwear Jacket" },
+    "WT-61": { name: "Quilted Freezer Jacket", colors: ["#1a1a18"] },   // DB name ends "– Black"
+    "WT-62": { name: "Bird’s-Eye Safety T-Shirt", colors: ["#1a1a18"] }, // DB name ends "– Black"
+    "WT-63": { name: "Fairway Cotton-Poly Jersey Polo" },
+    "WT-64": { name: "Cotton-Lined Safety Hoodie" },
+    "WT-65": { name: "Safety Fleece Hoodie" },
+    "WT-66": { name: "Micro Fleece Zip Hoodie", colors: ["#1a1a18"] }, // was "Black Hi-Viz …"
+    "WT-68": { name: "Women’s Tricot Poly Interlock Safety Vest – Zipper Closure" },
+    "WT-70": { name: "Handyman® 7-in-1 Jacket" },
+    "WT-71": { name: "Fleece Unlined Safety Hoodie" },
+    "WT-72": { name: "Quilted Vest" },
+    "WT-73": { name: "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt" },
+    "WT-74": { name: "Ultra Cotton Pocket T-Shirt" },
+    "WT-83": { name: "Safety Driver’s Jacket" },
+    "WT-84": { name: "Paramount Cotton Longsleeve Tee" },
+    "WT-85": { name: "Optimum Cotton T-Shirt" },
+    "WT-86": { name: "Ladies Everyday Cotton T-Shirt" },
   };
+
+  // Hi-vis garments: flagged so the storefront shows a "Hi-Vis" tag by the
+  // colour swatches (the names above no longer say it).
+  const HI_VIS = new Set(["WT-59", "WT-60", "WT-61", "WT-62", "WT-63", "WT-64", "WT-65", "WT-66", "WT-67", "WT-68", "WT-69",
+    "WT-70", "WT-71", "WT-72", "WT-73", "WT-74", "WT-83", "WT-84", "WT-85", "WT-86", "WT-88"]);
+
+  const TRIMARK_TWILL = "65/35 polyester/combed cotton woven twill (145 gsm / 4.3 oz)";
+  const DETAIL_SWAP: Record<string, [string, string][]> = {
+    "WT-30": [["Woven twill", TRIMARK_TWILL]],
+    "WT-31": [["Woven twill", TRIMARK_TWILL]],
+    "WT-32": [["Woven twill", TRIMARK_TWILL]],
+    "WT-33": [["Woven twill", TRIMARK_TWILL]],
+    "WT-37": [["100% knit cuff toque", "100% acrylic knit cuff toque"]],
+  };
+  const DETAIL_ADD: Record<string, string[]> = {
+    "WT-1": ["full back yoke with back pleat", "extra stitching at seams and buttons", "tested to 50 industrial washes"],
+    "WT-9": ["set-in sleeves with elasticated binding"],
+    "WT-10": ["set-in sleeves"],
+    "WT-18": ["100% polyester (5.3 oz)"],
+    "WT-24": ["Dark Heather is 50/50 cotton/polyester", "RS Sport Grey is 75/25 cotton/polyester"],
+    "WT-30": ["centre-front button placket", "dyed-to-match buttons"],
+    "WT-36": ["five belt loops"],
+    "WT-50": ["RS Sport Grey is 75/25 cotton/polyester"],
+    // The live store has no text for the women's Mercer; its men's listing
+    // describes both, so the shared spec and the women's cut come from there.
+    "WT-51": ["100% polyester 290T woven shell (60 gsm / 1.8 oz) with water-resistant coating and DWR finish", "100% polyester lining",
+      "faux-down fill", "dropped back hem", "shaped seams and tapered waist"],
+    "WT-56": ["poly/spandex blend with performance mesh"],
+    "WT-58": ["Heather Gray is 70/30 cotton/polyester"],
+    "WT-67": ["hook-and-loop pocket closures"],
+    "WT-75": ["debris-free construction"],
+    "WT-76": ["heel and tongue pull tabs"],
+    "WT-78": ["moisture-wicking lining", "24/7 Comfort Platform"],
+    "WT-79": ["moisture-wicking lining", "24/7 Comfort Platform"],
+    "WT-80": ["twin elastic gore sides", "medium width"],
+    "WT-81": ["heat-formed heel for a snug fit"],
+  };
+  // Looked up by style code on the suppliers' own pages (SanMar Canada for
+  // ATC/Nike, Trimark for Trimark); WT-72 is from retailer listings of the
+  // Tough Duck SV05, whose own site blocks automated requests.
+  const DETAIL_ADD_WEB: Record<string, string[]> = {
+    "WT-14": ["snag-resistant anti-pill matte finish", "UPF 40+", "convertible collar", "reverse-coil centre-front zip",
+      "concealed zippered lower pockets", "interior media pocket", "removable no-contact keychain"],
+    "WT-15": ["snag-resistant anti-pill matte finish", "UPF 40+", "convertible collar", "reverse-coil centre-front zip",
+      "concealed zippered lower pockets", "interior media pocket", "removable no-contact keychain", "thumb-exit cuffs", "shaped seams and tapered waist"],
+    "WT-34": ["pre-curved visor"],
+    "WT-35": ["1x1 rib knit", "stretchy with great shape retention"],
+    "WT-37": ["3-inch folding cuff", "1x1 rib knit", "stretchy with great shape retention"],
+    "WT-48": ["3-end fleece", "crossover neckline", "silver metal drawstring grommets", "front pouch pocket", "device pocket",
+      "raglan sleeves", "rib-knit cuffs and waistband"],
+    "WT-49": ["80/20 cotton/polyester (13.8 oz)", "cotton-jersey-lined three-panel hood with flat tonal drawstrings", "crossover neckline",
+      "taped neck", "set-in sleeves", "front pouch pocket", "rib-knit cuffs and waistband", "embroidered Swoosh on left sleeve", "classic fit"],
+    "WT-51": ["interior storm flap with chin guard", "zippered lower pockets", "contrast-bound hem and armholes", "hi-vis back-shoulder panel"],
+    "WT-54": ["3-end fleece", "raglan sleeves", "rib-knit cuffs and collar and waistband", "YKK silver metal zipper", "classic fit"],
+    "WT-72": ["100% polyester shell with durable water-repellent finish", "quilted 3 oz polyester insulation",
+      "3M Scotchlite reflective on 4\" contrast backing", "YKK front zipper", "rib-knit collar", "drop back", "inside pocket"],
+  };
+  for (const [sku, more] of Object.entries(DETAIL_ADD_WEB)) DETAIL_ADD[sku] = [...(DETAIL_ADD[sku] || []), ...more];
+
 
   try {
     const result = await db.execute(
@@ -53,7 +133,8 @@ async function fetchAndWrite() {
         sizes: row.sizes,
         badge: row.badge,
         colors: JSON.parse(row.colors || "[]"),
-        price: row.price,
+        // .99 prices are shown and charged as the next whole dollar ($74.99 → $75).
+        price: Math.round(Number(row.price) * 100) % 100 === 99 ? Math.ceil(Number(row.price)) : row.price,
         img: row.img,
         imgs: JSON.parse(row.imgs || "[]"),
         material: row.material,
@@ -61,7 +142,22 @@ async function fetchAndWrite() {
         pdf: row.pdf || undefined,
         // Login-group membership (e.g. ["electrical"]); drives the group views.
         portals: row.portals ? JSON.parse(row.portals) : undefined,
-      })).map((p) => ({ ...p, ...OVERRIDES[p.sku] }));
+      })).map((p) => ({ ...p, ...OVERRIDES[p.sku] }))
+      .map((p) => (HI_VIS.has(p.sku) ? { ...p, hiVis: true } : p))
+      .map((p) => {
+        // Extra points from the live Wills store's descriptions: swap a vague
+        // bullet for the real spec (DETAIL_SWAP), then add bullets ahead of the
+        // trailing "#code" one (DETAIL_ADD). Bullets are comma-split on the
+        // product page, so none of these may contain a comma.
+        let bullets = String(p.details || "").split(",").map((b) => b.trim()).filter(Boolean);
+        for (const [from, to] of DETAIL_SWAP[p.sku] || []) bullets = bullets.map((b) => (b === from ? to : b));
+        const add = (DETAIL_ADD[p.sku] || []).filter((b) => !bullets.includes(b));
+        if (add.length) {
+          const at = bullets.findIndex((b) => b.startsWith("#"));
+          bullets.splice(at === -1 ? bullets.length : at, 0, ...add);
+        }
+        return { ...p, details: bullets.join(", ") };
+      });
 
     // `defaultHex` picks which colour is the card/gallery default (base.img);
     // without it the first colour (usually black) is used.
@@ -116,10 +212,37 @@ async function fetchAndWrite() {
         return { ...withBrand, imgs: imgs.length ? imgs : [NO_PHOTO], img: imgs[0] || NO_PHOTO };
       }
       if (sm.imgs.length !== p.colors.length) return withBrand;
-      for (const [hex, label] of Object.entries(sm.names)) if (!smNames[hex]) smNames[hex] = label;
+      // sm marks some colour labels with a leading "^" (e.g. "^Safety Green"); the
+      // marker is sm's own and is not part of the name shown to customers.
+      for (const [hex, label] of Object.entries(sm.names)) if (!smNames[hex]) smNames[hex] = label.replace(/^\^\s*/, "");
       const imgs = sm.imgs.map((i) => i || NO_PHOTO);
       return { ...withBrand, imgs, img: sm.imgs.find(Boolean) || NO_PHOTO };
     });
+    // Default colour per product: the colour the card and product page open on
+    // (its photo becomes the main image). Set here, not by reordering colours
+    // in the DB — the DB is shared with the old Wills site.
+    const DEFAULT_COLOUR: Record<string, string> = {
+      "WT-27": "#FF8F6C", // Unisex Cotton Tee: Neon Orange Heather
+    };
+    foldedProducts = foldedProducts.map((p) => {
+      const hex = DEFAULT_COLOUR[p.sku];
+      if (!hex) return p;
+      const i = (p.colors || []).findIndex((c: string) => c.toLowerCase() === hex.toLowerCase());
+      const img = i >= 0 ? p.imgs?.[i] : undefined;
+      return img && img !== NO_PHOTO ? { ...p, img } : p;
+    });
+    // Shirts collection cheapest first (ties keep the DB order), so the $15
+    // tees lead instead of the $69 Under Armour polo. Only the Shirts slots are
+    // reordered; every other product keeps its place.
+    {
+      const isShirt = (p: { category: string }) => p.category === "Shirts";
+      const shirts = foldedProducts.filter(isShirt)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => (Number(a.p.price) || 0) - (Number(b.p.price) || 0) || a.i - b.i)
+        .map((x) => x.p);
+      let k = 0;
+      foldedProducts = foldedProducts.map((p) => (isShirt(p) ? shirts[k++] : p));
+    }
     const smColourLines = Object.entries(smNames)
       .map(([hex, label]) => `  ${JSON.stringify(hex)}: { en: ${JSON.stringify(label)}, fr: ${JSON.stringify(label)} },`)
       .join("\n");

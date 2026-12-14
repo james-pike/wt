@@ -13,18 +13,44 @@ const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"
 const TALL_ORDER = ["ST", "MT", "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT"];
 const SHORT_ORDER = ["SS", "MS", "LS", "XLS", "2XLS", "3XLS", "4XLS", "5XLS"];
 
+// Footwear sizes run in half steps up to this size and whole sizes above it
+// (7, 7.5, 8 … 11.5, 12, 13, 14, 15).
+const SHOE_HALF_SIZE_MAX = 12;
+
+// "7 - 12" → 7, 7.5, 8 … 12. An optional sizing-system prefix is kept on every
+// size ("UK 5 - 13" → "UK 5", "UK 5.5" …). Returns null when the string isn't a
+// plain numeric range, so a waist range ("28 - 46 waist") is left alone.
+function expandShoeRange(range: string): string[] | null {
+  const m = range.match(/^(?:(UK|US|EU)\s+)?(\d+(?:\.5)?)\s+-\s+(\d+(?:\.5)?)$/i);
+  if (!m) return null;
+  const prefix = m[1] ? `${m[1].toUpperCase()} ` : "";
+  const from = parseFloat(m[2]);
+  const to = parseFloat(m[3]);
+  if (!(from < to) || to > 20) return null;
+  const out: string[] = [];
+  for (let n = from; n <= to; n += n < SHOE_HALF_SIZE_MAX ? 0.5 : 1) out.push(`${prefix}${n}`);
+  return out;
+}
+
 export function expandSizes(sizes: string): string[] {
   if (sizes === "One Size") return ["One Size"];
   const order = SIZE_ORDER;
   const tallOrder = TALL_ORDER;
-  const expandRange = (range: string): string[] => {
-    const m = range.trim().match(/^(\w+)\s*-\s*(\w+)$/);
-    if (!m) return [range.trim()];
+  const expandRange = (raw: string): string[] => {
+    // A leading fit label ("Ladies XS - 3XL") describes the garment, not a
+    // separate size scale — expand the range behind it.
+    const range = raw.trim().replace(/^(Ladies|Women's|Womens|Men's|Mens|Unisex)\s+/i, "");
+    const shoe = expandShoeRange(range);
+    if (shoe) return shoe;
+    // A range needs spaces around its dash. "S-M" with none is a single
+    // combined size (a cap sold as S-M / M-L / L-XL), not S through M.
+    const m = range.match(/^(\w+)\s+-\s+(\w+)$/);
+    if (!m) return [range];
     const inReg = order.indexOf(m[1]) !== -1 && order.indexOf(m[2]) !== -1;
     const inTall = tallOrder.indexOf(m[1]) !== -1 && tallOrder.indexOf(m[2]) !== -1;
     const inShort = SHORT_ORDER.indexOf(m[1]) !== -1 && SHORT_ORDER.indexOf(m[2]) !== -1;
     const arr = inReg ? order : inTall ? tallOrder : inShort ? SHORT_ORDER : null;
-    if (!arr) return [range.trim()];
+    if (!arr) return [range];
     return arr.slice(arr.indexOf(m[1]), arr.indexOf(m[2]) + 1);
   };
   return sizes.split("/").flatMap(expandRange);
@@ -92,4 +118,111 @@ export function sizeGroups(sizes: string): string[] {
   if (short.length) groups.push(condense(short, SHORT_ORDER));
   if (tall.length) groups.push(condense(tall, TALL_ORDER));
   return groups.length ? groups : [sizes];
+}
+
+// ── Product-page bullets ────────────────────────────────────────────────────
+// The catalogue stores a product's details as one comma-separated string of
+// short fragments ("composite toe, CSA-approved, Fresh Foam midsole, … men's").
+// One bullet per fragment reads as a long, unordered list, so the product page
+// groups related fragments into a few fuller bullets instead:
+//
+//   fabric · performance · safety · build · pockets · fit and extras · #code
+//
+// Fragments that only repeat what the page already says (the product's name,
+// "men's", "one size") are dropped. Nothing else is reworded.
+
+type DetailGroup = "fabric" | "performance" | "safety" | "comfort" | "build" | "pockets" | "extras";
+const DETAIL_GROUP_ORDER: DetailGroup[] = ["fabric", "performance", "safety", "comfort", "build", "pockets", "extras"];
+
+// First matching rule wins, so the order here is deliberate: a "zippered chest
+// pocket" is a pocket, not a zip; "rib-knit cuffs" are build, not fabric.
+const DETAIL_RULES: [DetailGroup, RegExp][] = [
+  // A different blend for one colour ("Dark Heather is 50/50 …") is a footnote.
+  ["extras", /\bis \d\d\/\d\d\b/i],
+  // A stated fibre content is always the fabric line, whatever else it mentions.
+  ["fabric", /\d+%|^\d\d\/\d\d\b|^shell:/i],
+  ["safety", /reflective|hi-vis|fluorescent|scotchlite|\bcsa\b|\bansi\b|safety toe|steel toe|composite toe|toe cap|\besr\b|\beh\b|electrical|puncture|perforation|kevlar|slip-(?!on)|heat-transfer tape/i],
+  ["pockets", /pocket|pouch|d-ring|belt loops|ruler slot|clip strap|earbud|keychain/i],
+  ["comfort", /midsole|outsole|insole|footbed|\bsole\b|cushion|comfort insert|comfort platform|pull tabs|heel|ankle|slip-on|gore sides|lug|debris|cement construction|injection-molded|\bwidth\b|\bheight\b|uk sizing/i],
+  ["fabric", /\d+%|\b\d\d\/\d\d\b|\boz\b|\bgsm\b|\b\d+d\b|\d+-fill|\blining\b|\blined\b(?!.*hood)|insulation|faux-down|leather|micro-fleece$|print face|3-end fleece|tricot polyester|brushed cotton|bird's-eye|oxford|taffeta|\bupper\b(?!-)|\bblend\b/i],
+  ["extras", /\bfit\b|tear-away label|tagless|\blogo\b|swoosh|certified|oeko|carbon|better cotton|verified|embroidery zipper|^s&s$|easy printing|designed for|one size|waxy|helps hide/i],
+  ["performance", /wicking|moisture|anti-odor|odor|breathab|\bupf\b|\buv\b|water|wind|stain|wrinkle|anti-pill|snag|stretch|\bdwr\b|shrinkage|ez-care|soft|shape retention|industrial washes|tear-resistant|microban/i],
+  ["build", /./],
+];
+
+function capitalise(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function detailBullets(details: string, name = ""): string[] {
+  // Split on commas, then re-join any piece the split cut out of a bracket:
+  // "8 pockets (5 outer, 3 inner)" is one fragment, not two.
+  const fragments: string[] = [];
+  let open = 0;
+  for (const raw of String(details || "").split(",").map((f) => f.trim()).filter(Boolean)) {
+    if (open > 0 && fragments.length) fragments[fragments.length - 1] += `, ${raw}`;
+    else fragments.push(raw);
+    open = Math.max(0, open + (raw.match(/\(/g) || []).length - (raw.match(/\)/g) || []).length);
+  }
+  const nameWords = new Set(name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean));
+  const groups = new Map<DetailGroup, string[]>();
+  const codes: string[] = [];
+  let prev: DetailGroup = "build";
+  let lead: DetailGroup | null = null; // group of the opening fragment
+
+  fragments.forEach((frag, i) => {
+    if (frag.startsWith("#")) { codes.push(frag); return; }
+    const lower = frag.toLowerCase();
+    // Already said by the title or the size picker.
+    if (/^(men's|mens|women's|womens|ladies|unisex|one size)$/.test(lower)) return;
+    // An opening fragment that is just the product's name again.
+    if (i === 0 && !/\d+%|\boz\b|\bgsm\b/.test(lower)) {
+      const words = lower.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+      if (words.length && words.every((w) => nameWords.has(w))) return;
+    }
+    // The tail of a list the comma split cut in two ("… at collar, cuffs and
+    // hem") stays with the fragment it belongs to.
+    const continuation = /^(cuffs and hem|light and breathable)$/.test(lower);
+    const group = continuation ? prev : DETAIL_RULES.find(([, re]) => re.test(frag))![0];
+    if (lead === null) lead = group;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group)!.push(frag);
+    prev = group;
+  });
+
+  // A group left with a single short fragment joins a neighbour, so a bullet
+  // never reads as one stray word ("Breathable").
+  const merge = (from: DetailGroup, into: DetailGroup[]) => {
+    const items = groups.get(from);
+    if (!items || items.length !== 1 || items[0].length > 40) return;
+    const target = into.find((g) => groups.has(g));
+    if (!target) return;
+    // Moved mid-bullet, an ordinary word loses its capital ("Tricot" → "tricot").
+    const item = /^[A-Z][a-z]/.test(items[0]) ? items[0].charAt(0).toLowerCase() + items[0].slice(1) : items[0];
+    if (from === "fabric" || DETAIL_GROUP_ORDER.indexOf(target) < DETAIL_GROUP_ORDER.indexOf(from)) groups.get(target)!.push(item);
+    else groups.get(target)!.unshift(items[0]);
+    groups.delete(from);
+  };
+  // A fabric note with no figures in it ("tricot polyester") is not worth a line.
+  if (groups.get("fabric")?.length === 1 && !/\d/.test(groups.get("fabric")![0])) merge("fabric", ["build", "comfort"]);
+  merge("performance", ["fabric", "build"]);
+  merge("pockets", ["build", "extras"]);
+  merge("extras", ["build", "pockets", "comfort", "performance"]);
+  merge("comfort", ["build", "safety"]);
+  merge("build", ["pockets", "extras", "comfort", "performance"]);
+
+  // An opening fragment that describes the product ("mid-profile structured
+  // trucker cap") leads; otherwise fabric, then performance, safety and so on.
+  const order = lead === "build" && groups.has(lead) ? [lead, ...DETAIL_GROUP_ORDER.filter((g) => g !== lead)] : DETAIL_GROUP_ORDER;
+  const bullets: string[] = [];
+  for (const g of order) {
+    const items = groups.get(g);
+    if (!items) continue;
+    // Keep bullets readable: a long group is split into two even halves.
+    const long = items.length > 5 || items.join(", ").length > 150;
+    const parts = long && items.length > 3 ? [items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))] : [items];
+    for (const part of parts) bullets.push(capitalise(part.join(", ")));
+  }
+  if (codes.length) bullets.push(codes.join(" / "));
+  return bullets;
 }

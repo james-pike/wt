@@ -12,6 +12,14 @@ import { getLogoConfig } from "../../data/logo-placements";
 // Category list + glyphs live in a shared leaf module so the shell's menu drawer
 // uses the exact same source (see src/lib/categories.ts). Re-exported here for
 // any consumer that still imports them from the catalog.
+
+// Card titles are fitted once per (product, card width, price gap, layout) and
+// the result is remembered for the session, so re-showing a card — e.g. switching
+// categories in the sidebar — applies the exact final size immediately instead
+// of re-measuring (which could make titles visibly re-settle).
+type TitleFit = { fs: string; ls: string; ws: string; ov: string; long: boolean; wide: boolean; lines: string | null };
+const TITLE_FIT_CACHE = new Map<string, TitleFit>();
+
 export { CLOTHING_CATEGORIES, CATEGORY_ICONS };
 
 // FIT (gender) sidebar facet — shown on the desktop sidebar for Carmichael.
@@ -170,8 +178,9 @@ function sizesOf(p: Product): string[] {
   if (s.length) return s;
   return p.sizes === "One Size" ? ["One Size"] : [];
 }
-// Brands carried, in sidebar display order. A brand must be listed here to show
-// up as a filter (the facet list is BRAND_LIST ∩ brands-present).
+// Fallback brand names, matched against the product NAME only when a product
+// has no brand from the sm SKU manager. (The sidebar no longer filters by this
+// list — every brand present shows.)
 const BRAND_LIST = [
   // Clothing brands first.
   "Atlas", "Bulwark", "Carhartt", "Coal Harbour", "Flexfit", "FootJoy",
@@ -183,34 +192,53 @@ const BRAND_LIST = [
   // Yeti (drinkware/coolers) and 2 Buds (earbuds) pinned last per request.
   "Yeti", "2 Buds",
 ];
-// Carmichael brand overrides (garmentBrand from the SKU-manager data) for
-// products whose brand isn't in the display name. Everything else is matched by
-// name against BRAND_LIST (e.g. Coal Harbour, Roots, Viking, Gildan, Harriton,
-// Atlas, Srixon, Wilson, Nomad, Survivor all carry the brand in the name).
-const BRAND_BY_SKU: Record<string, string> = {
-  "CAR-3": "Under Armour",  // Men's UA Tech Polo
-  "CAR-27": "Under Armour", // Women's UA Tech Polo
-  "CAR-38": "Trimark",      // Stirling Short Sleeve Shirt
-  "CAR-40": "Trimark",      // Wilshire Long Sleeve Shirt
-  "CAR-21": "Flexfit",      // Embroidered Cap
-  "CAR-36": "Nexgen",       // Microfiber Waffle Towel (SKU-manager: "Nexgen Golf")
-  "CAR-12": "Carhartt",     // FR Canvas Work Pant Shadow
-  "CAR-11": "Carhartt",     // Carhartt Flame-Resistant Classic Twill Shirt
-  "CAR-15": "Pioneer",      // Pioneer FR Cotton Hoodie
-  "CAR-16": "Bulwark",      // Men's Bulwark Classic Lightweight FR LS Polo
-  "CAR-18": "DML",          // Carmichael Knit Toque
-  "CAR-43": "DML",          // Knit Toque with Cuff
-};
+// Brand overrides by SKU, for a product whose brand is missing from the sm SKU
+// manager data and isn't in its name. (None needed today.)
+const BRAND_BY_SKU: Record<string, string> = {};
 // Shorter titles shown on the GALLERY CARD only (the PDP keeps the full name).
+// The shortest Wills names get the fuller wording the sister stores use for the
+// same garment (matched by manufacturer code). The brand is on the chip.
 const CARD_TITLE_OVERRIDE: Record<string, string> = {
-  "CAR-16": "Men's Bulwark Lightweight FR LS Polo", // drop "Classic" on the card
-  "CAR-10": "Viking Professional Journeyman Bib",  // drop "Insulated" on the card
+  "WT-18": "Men's Moisture-Wicking Tech Polo",    // UA 1370399 (MN / CM / SG)
+  "WT-3": "Women's Moisture-Wicking Tech Polo",   // UA 1370431
+  "WT-27": "Unisex Everyday Cotton T-Shirt",      // ATC1000 (TM)
+  "WT-28": "Women's Everyday Cotton T-Shirt",     // ATC1000L (TM)
+  "WT-5": "Unisex Everyday Cotton LS T-Shirt",    // ATC1015 (TM)
+  "WT-13": "Men's Everyday Soft Shell Jacket",    // Coal Harbour J7603 (MN / CM / SG)
+  "WT-12": "Women's Everyday Soft Shell Jacket",  // Coal Harbour L7603
+  "WT-30": "Men's Stirling SS Woven Twill Shirt",   // Trimark 17745 (TM)
+  "WT-32": "Women's Stirling SS Woven Twill Shirt", // Trimark 97745
+  "WT-33": "Men's Wilshire LS Woven Twill Shirt",   // Trimark 17744 (TM)
+  "WT-31": "Women's Wilshire LS Woven Twill Shirt", // Trimark 97744
+  "WT-42": "Men's Optimum SS Twill Dress Shirt",    // Core 365 88194 (SG)
+  "WT-56": "Snap Back Mesh Trucker Hat",            // was "-Snap Back /Mesh Trucker Hat" once the brand came off
 };
-function brandOf(p: Product): string | null {
+// Fuller card titles (real product names / features), shown on desktop only
+// when they fit on one line at full size — otherwise the normal card title.
+// Brand words are left out (the brand chip shows it).
+const CARD_TITLE_LONG: Record<string, string> = {};
+// These keep "Long Sleeve" / "Short Sleeve" spelled out on the card.
+const KEEP_SLEEVE_WORDS = new Set<string>();
+// Cards show the brand as a chip on the photo, so it's left out of the title.
+// Also matches the run-together / abbreviated spellings used in product names
+// ("Core365" for Core 365).
+export function stripBrand(title: string, brand: string | null): string {
+  if (!brand) return title;
+  const forms = [brand, brand.replace(/^The\s+/i, ""), brand.replace(/\s+/g, "")];
+  for (const n of forms) {
+    // An ® / ™ straight after the brand goes with it ("Viking® Hoodie").
+    const re = new RegExp(`(^|\\s)${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[®™]?(\\s|$)`, "i");
+    if (re.test(title)) return title.replace(re, " ").replace(/\s+/g, " ").trim();
+  }
+  return title;
+}
+export function brandOf(p: Product): string | null {
   // Wills: the garment brand from the sm SKU manager (set in fetch-products).
+  // "Other" is sm's bucket for unbranded items — no brand here.
   const gb = (p as { garmentBrand?: string }).garmentBrand;
-  if (gb) return gb;
+  if (gb && gb !== "Other") return gb;
   if (BRAND_BY_SKU[p.sku]) return BRAND_BY_SKU[p.sku];
+  if (gb) return null;
   const n = p.name.toLowerCase();
   for (const b of BRAND_LIST) if (n.includes(b.toLowerCase())) return b;
   return null;
@@ -310,109 +338,224 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
     return im.decode().catch(() => {});
   });
 
-  // Fit-to-one-line: keep the title at its full size, but scale it down just
-  // enough to avoid wrapping to a second line. If it still can't fit even at the
-  // floor, fall back to wrapping rather than clipping.
   const nameRef = useSignal<HTMLElement>();
+  // Phones + tablets: the swatches and the sizes line (Men's / Women's + range)
+  // share one row. A long size range (e.g. "Men's XS - 6XL / LT - 4XLT") next to
+  // the swatches could run past the card edge, so: shrink the sizes text a little
+  // (down to 85%); if it still doesn't fit, put the sizes on their own line
+  // under the swatches. Re-runs when the card resizes.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    const card = nameRef.value?.closest(".product-card") as HTMLElement | null;
+    if (!card) return;
+    const fitRow = () => {
+      // The price's width, for the title's first-line gap (CSS: the title spans
+      // the card so its second line can run under the price).
+      const pg = card.querySelector(".product-card__price-group") as HTMLElement | null;
+      if (pg) {
+        const pw = `${pg.getBoundingClientRect().width}px`;
+        if (card.style.getPropertyValue("--pw") !== pw) {
+          card.style.setProperty("--pw", pw);
+          window.dispatchEvent(new CustomEvent("card-pw"));
+        }
+      }
+      const row = card.querySelector(".product-card__color-size-row") as HTMLElement | null;
+      if (!row) return;
+      const parts = [...row.querySelectorAll(".product-card__sizes, .product-card__gender")] as HTMLElement[];
+      row.classList.remove("product-card__color-size-row--wrap");
+      parts.forEach((p) => { p.style.fontSize = ""; });
+      if (!parts.length || !window.matchMedia("(max-width: 1024px)").matches) return;
+      const over = () => {
+        const right = row.getBoundingClientRect().right;
+        return [...row.children].some((c) => {
+          const el = c as HTMLElement;
+          return el.offsetWidth > 0 && getComputedStyle(el).position !== "absolute" && el.getBoundingClientRect().right > right + 0.5;
+        });
+      };
+      if (!over()) return;
+      const base = parseFloat(getComputedStyle(parts[parts.length - 1]).fontSize);
+      let px = base;
+      let guard = 0;
+      // Phones may shrink a bit further before wrapping.
+      const floor = window.matchMedia("(max-width: 600px)").matches ? 0.7 : 0.85;
+      while (over() && px > base * floor && guard++ < 30) {
+        px -= 0.25;
+        parts.forEach((p) => { p.style.fontSize = `${px}px`; });
+      }
+      if (over()) {
+        parts.forEach((p) => { p.style.fontSize = ""; });
+        row.classList.add("product-card__color-size-row--wrap");
+        // Even on its own line, a very long range (e.g. "Women's XS - 4XL /
+        // LT - 2XLT" on a 160px card) shrinks a little more until it fits.
+        let px2 = base; let g2 = 0;
+        while (over() && px2 > base * 0.72 && g2++ < 40) {
+          px2 -= 0.25;
+          parts.forEach((p) => { p.style.fontSize = `${px2}px`; });
+        }
+      }
+    };
+    fitRow();
+    // Re-fit once web fonts / the page finish loading (text widths change), and
+    // whenever the card or its row resizes.
+    document.fonts?.ready.then(fitRow).catch(() => {});
+    window.addEventListener("load", fitRow);
+    const t1 = setTimeout(fitRow, 400);
+    const t2 = setTimeout(fitRow, 1500);
+    const ro = new ResizeObserver(() => fitRow());
+    ro.observe(card);
+    const row0 = card.querySelector(".product-card__color-size-row");
+    if (row0) ro.observe(row0);
+    cleanup(() => { ro.disconnect(); window.removeEventListener("load", fitRow); clearTimeout(t1); clearTimeout(t2); });
+  });
+
+  // Title fit (as MN2): desktop — one line (a fuller title when it fits, else
+  // shrink); phones / tablet narrow — up to two lines.
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ cleanup }) => {
     const el = nameRef.value;
     if (!el) return;
+    const card = el.closest(".product-card") as HTMLElement | null;
+    // The price's width sets the gap beside the title's first line (--pw). Set it
+    // BEFORE measuring, so the first fit is already the final one.
+    const setPw = () => {
+      const pg = card?.querySelector(".product-card__price-group") as HTMLElement | null;
+      if (!card || !pg) return "";
+      const pw = `${pg.getBoundingClientRect().width}px`;
+      if (card.style.getPropertyValue("--pw") !== pw) card.style.setProperty("--pw", pw);
+      return pw;
+    };
+    const keyFor = (pw: string) => {
+      const w = card ? Math.round(card.getBoundingClientRect().width * 2) / 2 : 0;
+      const mode = window.innerWidth <= 400 ? "n" : window.innerWidth <= 600 ? "m" : window.innerWidth <= 999 ? "t" : "d";
+      return `${sku}|${w}|${pw}|${mode}`;
+    };
+    const snapshot = (): TitleFit => ({
+      fs: el.style.fontSize, ls: el.style.letterSpacing, ws: el.style.whiteSpace, ov: el.style.overflow,
+      long: el.classList.contains("product-card__name--long"),
+      wide: !!el.parentElement?.classList.contains("product-card__name-row--wide"),
+      lines: el.dataset.lines ?? null,
+    });
+    const apply = (f: TitleFit) => {
+      el.style.fontSize = f.fs; el.style.letterSpacing = f.ls; el.style.whiteSpace = f.ws; el.style.overflow = f.ov;
+      el.classList.toggle("product-card__name--long", f.long);
+      el.parentElement?.classList.toggle("product-card__name-row--wide", f.wide);
+      if (f.lines) el.dataset.lines = f.lines; else delete el.dataset.lines;
+      el.dataset.fitted = "1";
+    };
+    const fitCached = () => {
+      const pw = setPw();
+      const fontsReady = (document as any).fonts?.status === "loaded";
+      const key = keyFor(pw);
+      const hit = fontsReady ? TITLE_FIT_CACHE.get(key) : undefined;
+      if (hit) { apply(hit); return; }
+      fit();
+      if (fontsReady && card && card.getBoundingClientRect().width > 0) TITLE_FIT_CACHE.set(key, snapshot());
+    };
     const fit = () => {
-      // The title is visible from first paint (as in production); this pass only
-      // fine-tunes its size. It is never hidden, so it can't appear after the
-      // rest of the card.
-      // Phones and the narrower (tab-bar) tablet tier (<=999px): the title wraps
-      // to (up to) two lines (see .product-card__name-text in global.css). If it
-      // would spill onto a third line, scale the font down a touch so it always
-      // fits in two rows rather than truncating. At 3 columns the tablet cards
-      // are too narrow to hold long titles on one line without shrinking the
-      // text uncomfortably small, so they wrap here like the phone cards.
-      // Re-runs on resize; clear inline styles first.
-      if (window.matchMedia("(max-width: 1100px)").matches) {
-        el.style.whiteSpace = "";
-        el.style.overflow = "";
-        el.style.fontSize = "";
+      // Phones + tablet narrow (<=999px): titles wrap to (up to) two lines. One
+      // that would spill onto a third line (and be cut off) shrinks a little
+      // until it fits two — 82% at most on mobile wide, 88% on tablet narrow.
+      // Mobile narrow keeps every title at full size: an overlong one ends in "…".
+      if (window.matchMedia("(max-width: 999px)").matches) {
+        el.classList.remove("product-card__name--long");
+        el.style.fontSize = ""; el.style.letterSpacing = ""; el.style.whiteSpace = ""; el.style.overflow = "";
         const textEl = (el.querySelector(".product-card__name-text") as HTMLElement) || el;
         const base = parseFloat(getComputedStyle(el).fontSize);
-        let px = base;
-        // On narrow phones the cards are tiny, so a long title would otherwise
-        // shrink down to ~10–11px to fit two lines. Hold a higher floor there so
-        // titles read a bit larger; the very longest then clip at two lines
-        // (the clamp cap) instead of shrinking further. Wider phones/tablets keep
-        // the gentler floor so their (roomier) cards still show full titles.
-        const min = base * (window.innerWidth <= 400 ? 0.84 : 0.72);
-        let guard = 0;
-        while (textEl.scrollHeight > textEl.clientHeight + 1 && px > min && guard++ < 40) {
-          px -= 0.5;
-          el.style.fontSize = `${px}px`;
+        const min = base * (window.innerWidth <= 400 ? 0.88 : window.innerWidth <= 600 ? 0.82 : 0.88); // shrinks only a title that would be cut off
+        // Shrink (down to `min`) until the title fits its two lines; true if it fits.
+        const fitTwo = () => {
+          el.style.fontSize = "";
+          let px = base; let guard = 0;
+          while (textEl.scrollHeight > textEl.clientHeight + 1 && px > min && guard++ < 60) {
+            px -= 0.25;
+            el.style.fontSize = `${px}px`;
+          }
+          return textEl.scrollHeight <= textEl.clientHeight + 1;
+        };
+        // The fuller title (e.g. "Ultra Cotton SS T-Shirt") when it fits the two
+        // lines without being cut off; otherwise the shorter card title.
+        if (el.querySelector(".product-card__name-long")) {
+          el.classList.add("product-card__name--long");
+          if (!fitTwo()) { el.classList.remove("product-card__name--long"); fitTwo(); }
+        } else {
+          fitTwo();
         }
+        // How many lines the title runs to: a one-line title gets a one-line
+        // price spacer (CSS), so no empty second line sits above the swatches.
+        el.dataset.lines = "2";
+        const rg = document.createRange(); rg.selectNodeContents(textEl);
+        const tops = new Set([...rg.getClientRects()].map((r) => Math.round(r.top)));
+        el.dataset.lines = tops.size <= 1 ? "1" : "2";
+        el.dataset.fitted = "1"; // revealed only once sized (no full-size flash)
         return;
       }
       el.style.fontSize = "";
+      el.style.letterSpacing = "";
       el.style.whiteSpace = "nowrap";
       el.style.overflow = "hidden";
+      // Desktop: a longer card title (fuller product name) where one exists — used
+      // only if it fits on one line at full size; otherwise the shorter title.
+      el.classList.remove("product-card__name--long");
+      if (el.querySelector(".product-card__name-long")) {
+        el.classList.add("product-card__name--long");
+        if (el.scrollWidth > el.clientWidth + 0.5) el.classList.remove("product-card__name--long");
+      }
+      // Gift portal: a title that doesn't fit at the normal width gets a slightly
+      // wider row (into the card's side padding, evenly) before shrinking.
+      const row = el.parentElement;
+      row?.classList.remove("product-card__name-row--wide");
+      if (el.scrollWidth > el.clientWidth + 0.5) row?.classList.add("product-card__name-row--wide");
+      // Gift portal: tighten the letter spacing a little first (up to ~0.025em), and
+      // only shrink the text if the title still doesn't fit.
+      if (el.scrollWidth > el.clientWidth + 0.5) {
+        const ls0 = parseFloat(getComputedStyle(el).letterSpacing) || 0;
+        const floor = ls0 - parseFloat(getComputedStyle(el).fontSize) * 0.025;
+        let ls = ls0;
+        while (el.scrollWidth > el.clientWidth + 0.5 && ls > floor) {
+          ls -= 0.1;
+          el.style.letterSpacing = `${ls}px`;
+        }
+      }
       const base = parseFloat(getComputedStyle(el).fontSize);
       let px = base;
       const min = base * 0.62;
       let guard = 0;
-      while (el.scrollWidth > el.clientWidth + 0.5 && px > min && guard++ < 40) {
-        px -= 0.5;
+      const step = 0.1; // fine steps, so the title ends right at the price
+      while (el.scrollWidth > el.clientWidth + 0.5 && px > min && guard++ < 200) {
+        px -= step;
         el.style.fontSize = `${px}px`;
       }
-      // Tablet (601–1024px): the cards are wide and the price sits inline, so
-      // grow the title to fill the space left in its slot (the row width minus
-      // the inline price) instead of leaving a small title with a lot of empty
-      // row. Capped so it stays proportionate. The name is content-sized, so we
-      // measure the available slot from the row rather than el.clientWidth.
-      if (window.matchMedia("(min-width: 601px) and (max-width: 1024px)").matches) {
-        const row = el.closest(".product-card__name-row") as HTMLElement | null;
-        const price = row ? (row.querySelector(".product-card__price-group") as HTMLElement | null) : null;
-        const gap = row ? (parseFloat(getComputedStyle(row).columnGap) || 8) : 8;
-        const avail = row ? row.clientWidth - (price ? price.offsetWidth : 0) - gap : el.clientWidth;
-        const max = base * 1.2;
-        while (el.scrollWidth <= avail - 2 && px < max && guard++ < 80) {
-          px += 0.5;
-          el.style.fontSize = `${px}px`;
-        }
-        if (el.scrollWidth > avail) {
-          px -= 0.5;
-          el.style.fontSize = `${px}px`;
-        }
+      // Gift portal: a title that needed fitting gets a touch smaller still, so
+      // it doesn't run right up to the price.
+      if (row?.classList.contains("product-card__name-row--wide")) {
+        px = Math.max(min, parseFloat(getComputedStyle(el).fontSize) * 0.985);
+        el.style.fontSize = `${px}px`;
       }
       if (el.scrollWidth > el.clientWidth + 0.5) {
-        el.style.whiteSpace = "";
+        // Can't fit even at the floor: wrap instead. Explicit "normal" because the
+        // CSS now starts titles on one line (see .product-card__name in global.css).
+        el.style.whiteSpace = "normal";
         el.style.overflow = "";
         el.style.fontSize = "";
       }
+      el.dataset.fitted = "1"; // revealed only once sized (no full-size flash)
     };
-    // Size and reveal synchronously on mount so the title paints at its final
-    // size in the same frame as the rest of the card. The old code only ran fit
-    // after two rAFs, so the title (opacity:0 by default) stayed blank for a
-    // couple of frames and visibly appeared after the card on every category/tab
-    // change. A single fit() call flips opacity 0→1 within one synchronous pass
-    // (no paint in between, so never a visible blank). The deferred run + the
-    // fonts.ready pass below re-measure to correct the first-load case where web
-    // fonts hadn't finished loading when this first ran.
-    const run = () => requestAnimationFrame(() => requestAnimationFrame(fit));
-    fit();
+    // Measure only after the grid has laid out and web fonts have loaded —
+    // measuring too early reports no overflow and the title stays wrapped.
+    const run = () => requestAnimationFrame(() => requestAnimationFrame(fitCached));
+    // Fonts already loaded (e.g. switching category): size the title right away,
+    // before the new cards paint, so there's no full-size frame first.
+    if ((document as any).fonts?.status === "loaded") fitCached();
     run();
     if ((document as any).fonts?.ready) (document as any).fonts.ready.then(run);
-    // Only re-fit when the card's own width actually changes. On mobile,
-    // scrolling shows/hides the URL bar and fires `resize` with the width
-    // unchanged — re-fitting on those would make the title flicker (it is
-    // briefly hidden at the top of every pass) for no layout reason.
-    let lastWidth = el.clientWidth;
-    const onResize = () => {
-      const w = el.clientWidth;
-      if (w !== lastWidth) {
-        lastWidth = w;
-        run();
-      }
-    };
-    window.addEventListener("resize", onResize);
-    cleanup(() => window.removeEventListener("resize", onResize));
-  });
+    window.addEventListener("resize", run);
+    // Re-fit once the card has set the price-width gap on the title's first
+    // line (--pw), which can push a long title onto a third line.
+    window.addEventListener("card-pw", run);
+    const t1 = setTimeout(run, 500);
+    const t2 = setTimeout(run, 1600);
+    cleanup(() => { window.removeEventListener("resize", run); window.removeEventListener("card-pw", run); clearTimeout(t1); clearTimeout(t2); });
+  }, { strategy: "document-ready" }); // size every card on mount, not when scrolled into view
 
   // Effective hidden-colour set for THIS product — empty when the SKU is exempt
   // (so all its colours render), otherwise the global declutter set.
@@ -441,13 +584,26 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
   let displayName = (CARD_TITLE_OVERRIDE[item.sku] ?? item.name)
     .replace(/#\S+/g, "")
     .replace(/\b(?:men|women|ladies|unisex)['’]?s?\s+/gi, "")
-    .replace(/\bLong[-\s]Sleeve\b/gi, "LS")
-    .replace(/\bShort[-\s]Sleeve\b/gi, "SS")
+    .replace(/\bLong[-\s]Sleeve\b/gi, KEEP_SLEEVE_WORDS.has(item.sku) ? "Long Sleeve" : "LS")
+    .replace(/\bShort[-\s]Sleeve\b/gi, KEEP_SLEEVE_WORDS.has(item.sku) ? "Short Sleeve" : "SS")
     .replace(/\s{2,}/g, " ");
   if (singleColorEn) {
     displayName = displayName.replace(new RegExp(`\\s*[-–]\\s*${singleColorEn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "");
   }
   displayName = displayName.trim();
+  const cardBrand = brandOf(item);
+  if (cardBrand) displayName = stripBrand(displayName, cardBrand);
+  // Fuller desktop title: an explicit one, or (Atlas Guardian) the card title
+  // with "Hi Vis" kept.
+  let cardLong: string | null = CARD_TITLE_LONG[item.sku] ?? null;
+  if (!cardLong && /\bHi[-\s]?Vis\b/i.test(item.name) && /FR\/AR\s/.test(displayName)) {
+    cardLong = displayName.replace(/FR\/AR\s+/, "FR/AR Hi Vis ");
+  }
+  if (cardLong === displayName) cardLong = null;
+  // A very short last word (e.g. "Jac") never sits alone on a title's second line.
+  displayName = displayName.replace(/\s+(\S{1,4})$/, "\u00a0$1");
+  // "Full Zip", "1/2 Zip", "1/4 Zip" … never split across the two lines.
+  displayName = displayName.replace(/(\S)\s+(Zip\b)/g, "$1\u00a0$2");
 
   return (
     <div
@@ -459,6 +615,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
       onKeyDown$={(e) => { if (e.key === "Enter") { try { sessionStorage.setItem("pdp-initial-color", JSON.stringify({ sku, color: activeColor.value })); } catch { /* ignore */ } if (onSelect$) onSelect$(sku); else nav(`/${sku}/`); } }}
     >
       <div class="product-card__image">
+        {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
         {cardLogoColor.value ? (() => {
           // Logo product: show the STATIC pre-baked card image (front with the
           // default chest logo already composited — scripts/bake-card-logos.ts),
@@ -502,7 +659,18 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
         <div class="product-card__name-row">
           <div class="product-card__name" ref={nameRef}>
             {/* Gender moved off the title into the sizes row ("Women's XS - 3XL"). */}
-            <span class="product-card__name-text">{displayName}</span>
+            <span class="product-card__name-text">
+              {(() => {
+                const qz = (txt: string) => {
+                  const m = txt.match(/quarter[-\s]zip/i);
+                  if (!m || m.index == null) return txt;
+                  return (<>{txt.slice(0, m.index)}<span class="product-card__qz-full">{m[0]}</span><span class="product-card__qz-short">1/4 Zip</span>{txt.slice(m.index + m[0].length)}</>);
+                };
+                return cardLong
+                  ? (<><span class="product-card__name-short">{qz(displayName)}</span><span class="product-card__name-long">{cardLong}</span></>)
+                  : qz(displayName);
+              })()}
+            </span>
             <span class="product-card__name-code">{(item.name.match(/#\S+/) || [''])[0]}</span>
           </div>
           <div class="product-card__price-group">
@@ -542,7 +710,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
               // Cap the swatches at 4; beyond that a "+N" chip stands in for the
               // rest, so a product with many colours doesn't spill a long row of
               // dots across the card.
-              const MAX_DOTS = 4;
+              const MAX_DOTS = 5;
               let dots = visible.slice(0, MAX_DOTS);
               // Keep white visible: if the cap cut it off, show it as the last dot
               // (replacing the last other colour) instead of hiding it in the "+N".
@@ -550,7 +718,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
               if (white && !dots.includes(white)) dots = [...visible.slice(0, MAX_DOTS - 1), white];
               const extra = all.length - dots.length;
               return visible.length > 0 ? (
-                <div class="product-card__colors">
+                <div class="product-card__colors product-card__colors--svc">
                   {dots.map((c) => (
                     <span
                       key={c}
@@ -588,8 +756,8 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
                       }}
                     />
                   ))}
-                  {extra > 0 && (
-                    <span class="product-card__color-more" aria-label={`+${extra} more colours`}>+{extra}</span>
+                  {(extra > 0 || all.length > 3) && (
+                    <span class={`product-card__color-more${extra > 0 ? "" : all.length > 4 ? " product-card__color-more--phone product-card__color-more--tab" : " product-card__color-more--phone"}`} aria-label="More colours">+</span>
                   )}
                   {(hoverColorName.value || singleColorName) && (
                     // Use the hover overlay whenever a swatch is hovered — including
@@ -597,7 +765,10 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
                     // there too (the persistent single-colour label is non-overlay).
                     <span class={`product-card__color-name${hoverColorName.value ? " product-card__color-name--overlay" : ""}`}>{hoverColorName.value || singleColorName}</span>
                   )}
+                  {(item as { hiVis?: boolean }).hiVis && <span class="product-card__hivis">Hi-Vis</span>}
                 </div>
+              ) : (item as { hiVis?: boolean }).hiVis ? (
+                <div class="product-card__colors product-card__colors--svc"><span class="product-card__hivis">Hi-Vis</span></div>
               ) : <span />;
             })()}
             {/* Fits shown beside each other on one line — regular plus any extra
@@ -965,6 +1136,63 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
 
   // Sidebar filters, tagged with the category they were set for — switching
   // category makes them stale (ignored) without needing a reset hook.
+  // Desktop sidebar: never scroll for the brand list. The rows start at a
+  // comfortable (already tightened) spacing; when the window is too short for
+  // the whole sidebar, step through tighter densities (--d1 … --d3) and, last,
+  // put the brands in two columns (--2col). Re-fits on resize and whenever the
+  // list changes (category switch, filters).
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    const LEVELS = ["home-catalog__filters--d1", "home-catalog__filters--d2", "home-catalog__filters--d3", "home-catalog__filters--2col"];
+    let raf = 0;
+    // Synchronous: called from the MutationObserver (which runs before the
+    // browser paints), so a longer list — e.g. switching to "All", with the
+    // most brands — is never painted at the looser spacing first.
+    // Levels are sticky: once tightened for the longest list ("All"), the
+    // spacing is kept for every category, so the rows don't move when
+    // switching between them. Only a window resize starts over.
+    let kept = 0;
+    const fitNow = (reset = false) => {
+      const el = document.querySelector(".home-catalog__filters") as HTMLElement | null;
+      if (!el) return;
+      if (window.innerWidth < 1000) { kept = 0; el.classList.remove(...LEVELS); return; }
+      // Start from what is already applied (the inline script's result on load).
+      const present = LEVELS.filter((lv) => el.classList.contains(lv)).length;
+      kept = reset ? 0 : Math.max(kept, present);
+      LEVELS.forEach((lv, i) => el.classList.toggle(lv, i < kept));
+      while (kept < LEVELS.length && el.scrollHeight > el.clientHeight + 1) {
+        el.classList.add(LEVELS[kept]); // cumulative: each level adds to the last
+        kept++;
+      }
+    };
+    const fit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fitNow(true)); };
+    fitNow();
+    // The sidebar element can be re-created by a re-render, so watch from the
+    // body and always work on the current one. `watched` gets a class-attribute
+    // observer too: a re-render of the class drops the level classes.
+    let watched: Element | null = null;
+    const hasLevel = (e: Element) => LEVELS.some((lv) => e.classList.contains(lv));
+    // takeRecords() drops the records fitNow's own class changes queue, so the
+    // observer never re-triggers itself.
+    const attrMo = new MutationObserver(() => { if (watched && !hasLevel(watched)) { fitNow(); attrMo.takeRecords(); } });
+    const watch = () => {
+      const cur = document.querySelector(".home-catalog__filters");
+      if (cur === watched) return false;
+      attrMo.disconnect();
+      watched = cur;
+      if (cur) attrMo.observe(cur, { attributes: true, attributeFilter: ["class"] });
+      return true;
+    };
+    watch();
+    const mo = new MutationObserver((recs) => {
+      const swapped = watch();
+      if (swapped || (watched && recs.some((r) => watched!.contains(r.target)))) { fitNow(); attrMo.takeRecords(); }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    cleanup(() => attrMo.disconnect());
+    window.addEventListener("resize", fit);
+    cleanup(() => { mo.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", fit); });
+  });
   const filters = useSignal<{ cat: string; genders: string[]; sizes: string[]; brands: string[] }>(
     { cat: "All", genders: [], sizes: [], brands: [] },
   );
@@ -990,9 +1218,11 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
     // Fit facet is suppressed for those categories.
     const NO_FIT_CATS = new Set(["Hats", "New Hire Kit"]);
     return {
-      genders: NO_FIT_CATS.has(activeCat.value) ? [] : GENDER_ORDER.filter((g) => genders.has(g)),
+      // No "Unisex" option under Fit (Men / Women only).
+      genders: NO_FIT_CATS.has(activeCat.value) ? [] : GENDER_ORDER.filter((g) => genders.has(g) && g !== "Unisex"),
       sizes: [...SIZE_ORDER.filter((s) => sizes.has(s)), ...shoeSizes],
-      brands: BRAND_LIST.filter((b) => brands.has(b)).sort((a, b) => a.localeCompare(b)),
+      // Every brand carried shows as a filter — not just the ones on a fixed list.
+      brands: [...brands].sort((a, b) => a.localeCompare(b)),
     };
   });
 
@@ -1218,6 +1448,10 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
             </button>
           )}
         </aside>
+        {/* Same density fit as the visible task above, run inline as the page is
+            parsed so the sidebar is already at its final spacing on first
+            paint (the task only runs after hydration, which made rows jump). */}
+        <script dangerouslySetInnerHTML={`(function(){var el=document.querySelector(".home-catalog__filters");if(!el||window.innerWidth<1000)return;var L=["home-catalog__filters--d1","home-catalog__filters--d2","home-catalog__filters--d3","home-catalog__filters--2col"];for(var i=0;i<L.length;i++){if(el.scrollHeight<=el.clientHeight+1)break;el.classList.add(L[i]);}})();`} />
         {isPdp.value ? (
           <div
             class="home-catalog__pdp-main"

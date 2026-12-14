@@ -137,7 +137,12 @@ export const onPost: RequestHandler = async ({ request, env, json, url }) => {
         cardAmount: Number(m.card_amount || "0") || 0,
       },
     };
-    await sendConfirmationEmail({ apiKey, from: fromAddress, staffAddresses }, emailData);
+    // Self-test order (PO "TEST-SELF", override with TEST_SELF_PO): the
+    // confirmation goes to the customer only — no staff copy.
+    const testSelfPo = (env.get("TEST_SELF_PO") || env.get("VITE_TEST_SELF_PO") || "TEST-SELF").trim().toUpperCase();
+    const selfOnly = !!testSelfPo && String(m.po || "").trim().toUpperCase() === testSelfPo;
+    // dedupeKey: a redelivered webhook can't email the same order twice.
+    await sendConfirmationEmail({ apiKey, from: fromAddress, staffAddresses: selfOnly ? [] : staffAddresses, dedupeKey: m.order_id ? `order-${m.order_id}` : undefined }, emailData);
   }
 
   json(200, { received: true });

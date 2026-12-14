@@ -160,6 +160,11 @@ export interface SendEmailConfig {
   apiKey: string;
   from: string;
   staffAddresses: string[];
+  /** Resend idempotency key, unique per order and stable across retries (the
+   *  checkout's idempotency key, else the DB order id). Resend drops a repeat
+   *  send with the same key for 24h, so a retried submit or a redelivered
+   *  Stripe webhook can't email the order twice. */
+  dedupeKey?: string;
 }
 
 /**
@@ -179,7 +184,7 @@ export async function sendConfirmationEmail(cfg: SendEmailConfig, o: OrderEmailD
       ...(bccAddresses.length ? { bcc: bccAddresses } : {}),
       subject: `${o.orderNumber ? `#${o.orderNumber} — ` : ""}Apparel Order — ${o.employee.name} — ${o.date}`,
       html: buildOrderEmailHtml(o),
-    });
+    }, cfg.dedupeKey ? { idempotencyKey: `order-confirmation/${cfg.dedupeKey}` } : undefined);
   } catch (err) {
     console.error("Failed to send order email:", err);
   }

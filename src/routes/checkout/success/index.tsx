@@ -9,6 +9,11 @@ import type { DocumentHead } from "@builder.io/qwik-city";
 import { retrieveCheckoutSession } from "../../../lib/stripe";
 
 export const useSession = routeLoader$(async ({ query, env }) => {
+  // TEST-SELF dry run / dev simulated card: no Stripe session — show what a
+  // paid return looks like.
+  if (query.get("test") === "1") {
+    return { ok: true as const, orderNumber: (query.get("order") || "").slice(0, 20), paid: true };
+  }
   const sessionId = query.get("session_id") || "";
   const stripeKey = env.get("STRIPE_SECRET_KEY");
   if (!sessionId || !stripeKey) return { ok: false as const, orderNumber: "", paid: false };

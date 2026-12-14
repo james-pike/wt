@@ -23,7 +23,8 @@ import { CATEGORY_ICONS } from "../lib/categories";
 import { moqForSku } from "../moq";
 import { sendConfirmationEmail } from "../lib/orders";
 import type { OrderEmailData, PaymentMethod } from "../lib/orders";
-import { getGiftCard, giftContribution, deductGiftCard } from "../lib/giftcards";
+import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
+import { giftCheckout, poAllowed } from "../lib/checkout-rules";
 import { createCheckoutSession } from "../lib/stripe";
 
 const AUTH_COOKIE = "ce_auth"; // v2: orders persist to db
@@ -79,14 +80,14 @@ export const useLocaleLoader = routeLoader$(({ cookie }) => {
   return (saved === "fr" ? "fr" : "en") as Locale;
 });
 
-// Wills logins: the main clothing catalog ("clothing"), Tech ("tech", Work
-// Wear, no prices) and Safety ("safety", the safety line). Password only — the
-// password typed decides the account (APP_ / TECH_ / SAFETY_PASSWORD).
-export type LoginType = "clothing" | "tech" | "safety" | null;
+// Wills has ONE login: the main catalog ("clothing"), password only
+// (APP_PASSWORD). The old Tech and Safety portals are gone — a browser still
+// holding one of their cookies is simply logged out.
+export type LoginType = "clothing" | null;
 
 export function getLoginType(cookie: Cookie): LoginType {
   const val = cookie.get(AUTH_COOKIE)?.value;
-  if (val === "clothing" || val === "tech" || val === "safety") return val;
+  if (val === "clothing") return val;
   if (val === "authenticated") return "clothing"; // backward compat
   return null;
 }
@@ -114,8 +115,6 @@ function timingSafeEq(a: string, b: string): boolean {
 export const useLogin = routeAction$(
   ({ password }, { cookie, fail, env }) => {
     const accounts: { type: Exclude<LoginType, null>; pass: string | undefined }[] = [
-      { type: "tech", pass: env.get("TECH_PASSWORD") || env.get("VITE_TECH_PASSWORD") },
-      { type: "safety", pass: env.get("SAFETY_PASSWORD") || env.get("VITE_SAFETY_PASSWORD") },
       { type: "clothing", pass: env.get("APP_PASSWORD") || env.get("VITE_APP_PASSWORD") },
     ];
     if (!accounts.some((a) => a.pass)) {
@@ -154,8 +153,8 @@ export const checkGiftCardBalance = server$(async function (code: string) {
   if (!tursoUrl || !tursoToken) return { valid: false, balance: 0, error: "not_configured" as const };
   const db = createClient({ url: tursoUrl, authToken: tursoToken });
   const card = await getGiftCard(db, (code || "").slice(0, 64));
-  if (!card || !card.active) return { valid: false, balance: 0 };
-  return { valid: true, balance: card.balance };
+  if (!card || !card.active) return { valid: false, balance: 0, firstName: "", lastName: "" };
+  return { valid: true, balance: card.balance, firstName: card.firstName, lastName: card.lastName };
 });
 
 export const useSubmitOrder = routeAction$(
@@ -164,8 +163,7 @@ export const useSubmitOrder = routeAction$(
       return fail(401, { message: "Not authenticated" });
     }
     const lt = getLoginType(cookie);
-    // Tech and Safety orders are tagged to their own vendor buckets.
-    const vendor = lt === "tech" ? "wills-tech" : lt === "safety" ? "wills-safety" : "wills";
+    const vendor = "wills";
     // Read from non-prefixed names first, fall back to VITE_* for backward compat.
     // Both are safe at runtime — env.get() reads server env, never bundles.
     const tursoUrl = env.get("TURSO_URL") || env.get("VITE_TURSO_URL");
@@ -186,6 +184,16 @@ export const useSubmitOrder = routeAction$(
     }
     if (!employee.address1?.trim() || !employee.city?.trim() || !employee.postal?.trim()) {
       return fail(400, { message: "A full shipping address (street, city, postal code) is required." });
+    }
+    // Gift-card checkout logins (lib/checkout-rules.ts) pay by gift card, topped
+    // up by credit card only when the card falls short — or by PO where allowed.
+    const isGift = giftCheckout(lt);
+    if (paymentMethod === "po" && !poAllowed(lt)) {
+      return fail(400, { message: "Please pay with your gift card." });
+    }
+    // PO-only logins can't pay by gift card / credit card.
+    if (!isGift && paymentMethod !== "po") {
+      return fail(400, { message: "This account checks out by purchase order." });
     }
     if (paymentMethod === "po" && !employee.po) {
       return fail(400, { message: "A PO number is required for purchase-order checkout." });
@@ -212,6 +220,12 @@ export const useSubmitOrder = routeAction$(
       console.warn("[ORDER_TEST_MODE=fail] Simulating a failed order (no DB, no email).");
       return fail(500, { message: "Order could not be saved. Please try again." });
     }
+    // Dev demo gift card (see lib/giftcards.ts): simulate the order — no DB write,
+    // no email, no charge. Never matches in a production build.
+    if (data.giftCardCode && isDemoGiftCode(data.giftCardCode)) {
+      console.warn("[demo gift card] Simulated order — nothing saved or sent.", { total });
+      return { success: true, orderNumber: "WT-DEMO" };
+    }
     if (/^(1|true|yes)$/.test(testModeVal)) {
       console.warn("[ORDER_TEST_MODE] Skipping DB insert + email. Simulated order.", { vendor, total });
       return { success: true, orderNumber: "WT-TEST" };
@@ -222,6 +236,19 @@ export const useSubmitOrder = routeAction$(
     }
     const db = createClient({ url: tursoUrl, authToken: tursoToken });
 
+    // Gift-card checkout: the gift card # identifies the employee — every order
+    // needs a valid card, and the name on the card is the order's name (the
+    // checkout locks the name fields when the card carries one).
+    if (isGift && paymentMethod !== "po") {
+      if (!wantsGift) return fail(400, { message: "Pay with your gift card." });
+      if (!data.giftCardCode) return fail(400, { message: "Enter your gift card number." });
+      const holder = await getGiftCard(db, data.giftCardCode);
+      if (!holder || !holder.active) return fail(400, { message: "Gift card not found." });
+      const holderName = `${holder.firstName} ${holder.lastName}`.trim();
+      if (holderName) employee.name = holderName;
+      else if (!employee.name?.trim()) return fail(400, { message: "Enter your first and last name." });
+    }
+
     // ---- Resolve the gift-card contribution (if any) ----
     let giftAmount = 0;
     let giftCode = "";
@@ -231,7 +258,7 @@ export const useSubmitOrder = routeAction$(
       }
       const card = await getGiftCard(db, data.giftCardCode);
       if (!card || !card.active) {
-        return fail(400, { message: "Gift card not found or inactive." });
+        return fail(400, { message: "Gift card not found." });
       }
       giftAmount = giftContribution(card, total);
       giftCode = card.code;
@@ -248,6 +275,45 @@ export const useSubmitOrder = routeAction$(
     if (wantsCard && cardAmount <= 0 && paymentMethod === "card") {
       return fail(400, { message: "Order total is $0 — nothing to charge." });
     }
+    // ---- Gift-card checkout self-test: "TEST-SELF" in the Email box ----
+    // A full dry run of placing the order: nothing is saved, the gift card isn't
+    // touched, Stripe is never called, and the confirmation email goes only to
+    // the tester (the address the checkout filled in). If the card wouldn't
+    // cover the total (e.g. tax), it lands on the payment-success page as if
+    // Stripe had charged the rest; otherwise it shows the normal confirmation.
+    const testSelfPo = (env.get("TEST_SELF_PO") || env.get("VITE_TEST_SELF_PO") || "TEST-SELF").trim().toUpperCase();
+    const selfOnly = !!testSelfPo && (employee.po || "").trim().toUpperCase() === testSelfPo;
+    // TEST-SELF with the Email box left to the server: use TEST_SELF_EMAIL.
+    if (selfOnly && !(employee.email || "").trim()) {
+      employee.email = (env.get("TEST_SELF_EMAIL") || env.get("VITE_TEST_SELF_EMAIL") || "").trim();
+    }
+    if (isGift && wantsGift && selfOnly) {
+      const testNo = "WT-TEST";
+      let origin = url.origin;
+      try { let b = (env.get("SITE_URL") || url.origin || "").trim(); if (b && !/^https?:\/\//i.test(b)) b = "https://" + b; origin = new URL(b).origin; } catch { origin = url.origin; }
+      if (apiKey && employee.email) {
+        await sendConfirmationEmail(
+          { apiKey, from: env.get("RESEND_FROM") || env.get("VITE_RESEND_FROM") || "Wills Apparel <onboarding@resend.dev>", staffAddresses: [] },
+          {
+            orderNumber: testNo, date, logoUrl: `${origin}/logo-white.png`,
+            employee: {
+              name: employee.name, email: employee.email, phone: employee.phone, department: employee.department,
+              provinceName: PROVINCE_NAMES[province] || province, provinceCode: province,
+              address1: employee.address1, city: employee.city, postal: employee.postal, po: employee.po,
+            },
+            items: items as any,
+            subtotal, taxPct, tax, total,
+            payment: { method: paymentMethod, giftCardCode: giftCode || undefined, giftAmount, cardAmount },
+          },
+        );
+      }
+      console.warn(`[TEST-SELF] Gift-card checkout dry run — nothing saved/charged. total $${total.toFixed(2)}, gift $${giftAmount.toFixed(2)}, card $${cardAmount.toFixed(2)}.`);
+      if (cardAmount > 0) {
+        return { redirectUrl: `${origin}/checkout/success/?test=1&order=${testNo}&card=${cardAmount.toFixed(2)}`, orderNumber: testNo };
+      }
+      return { success: true, orderNumber: testNo };
+    }
+
     // DEV-ONLY simulated payment: with no Stripe key on the dev server, the card
     // charge is faked so the whole post-checkout flow can be tested.
     // `import.meta.env.DEV` is compile-time false in production builds.
@@ -378,6 +444,14 @@ export const useSubmitOrder = routeAction$(
       return `${origin}/logo-white.png`;
     })();
 
+    // Self-test PO ("TEST-SELF", PO logins): saved like a real order, but the
+    // confirmation goes to the customer's own email only — no copy to staff.
+    if (selfOnly) console.warn(`[TEST-SELF] Order ${orderNumber} — emailing the customer only (PO "${employee.po}").`);
+    // One Resend idempotency key per order: the checkout's key (shared by every
+    // retry of this checkout), else the DB order id. Never the WT-N number —
+    // it's a count that can repeat after an order is deleted.
+    const emailCfg = { apiKey: apiKey || "", from: fromAddress, staffAddresses: selfOnly ? [] : staffAddresses, dedupeKey: idemKey ? `checkout-${idemKey}` : `order-${orderId}` };
+
     const emailData: OrderEmailData = {
       orderNumber, date, logoUrl: emailLogoUrl,
       employee: {
@@ -414,7 +488,7 @@ export const useSubmitOrder = routeAction$(
         sql: "UPDATE orders SET status = 'paid', paid_at = datetime('now') WHERE id = ?",
         args: [orderId as any],
       });
-      if (apiKey && !skipEmail) await sendConfirmationEmail({ apiKey, from: fromAddress, staffAddresses }, emailData);
+      if (apiKey && !skipEmail) await sendConfirmationEmail(emailCfg, emailData);
       console.warn(`[DEV] Simulated card payment for order ${orderNumber} — no Stripe key set.`);
       return { redirectUrl: `${siteOrigin}/checkout/success/?test=1`, orderNumber };
     }
@@ -487,7 +561,7 @@ export const useSubmitOrder = routeAction$(
     if (skipEmail) {
       console.warn(`[TEST PO] Order ${orderNumber} saved — skipping confirmation email (PO "${employee.po}").`);
     } else if (apiKey) {
-      await sendConfirmationEmail({ apiKey, from: fromAddress, staffAddresses }, emailData);
+      await sendConfirmationEmail(emailCfg, emailData);
     } else {
       console.warn("RESEND_API_KEY not configured — order saved but email not sent");
     }
@@ -565,7 +639,9 @@ export default component$(() => {
   // land un-recognised for that one request — which used to drop them onto the
   // login wall instead of their confirmation. These pages must show regardless
   // of auth, so exempt them from the login gate.
-  const isPaymentReturn = useComputed$(() => loc.url.pathname.includes("/checkout/"));
+  // Only Stripe's return pages are exempt from the login gate; the cart /
+  // checkout page itself needs a login like the rest.
+  const isPaymentReturn = useComputed$(() => /^\/checkout\/(success|cancelled)\b/.test(loc.url.pathname));
   // Public routes that bypass the login overlay — direct, shareable product
   // links that must render for logged-out visitors. None on Wills.
   const isPublicRoute = useComputed$(() => false);
@@ -574,7 +650,7 @@ export default component$(() => {
   // during the cart → checkout nav — no flash of the PDP underneath.
   const isCheckout = useComputed$(() => {
     const p = loc.url.pathname;
-    return p === "/checkout" || p === "/checkout/";
+    return /^\/(cart|checkout)\/?$/.test(p);
   });
   const loginAction = useLogin();
   const logoutAction = useLogout();
@@ -628,7 +704,7 @@ export default component$(() => {
   // the header the whole time.
   const showSearch = useComputed$(
     () =>
-      loc.url.pathname === "/" || (!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout")),
+      loc.url.pathname === "/" || (!loc.url.pathname.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(loc.url.pathname)),
   );
 
   useContextProvider(LocaleContext, locale);
@@ -869,14 +945,58 @@ export default component$(() => {
   });
 
 
+  // Desktop: ONE pair of 1px side lines for the whole page column (bars,
+  // content, cart card), as on MN2. Drawn by a single layer (html::after in
+  // global.css) positioned from the header box's real edges, so the line is
+  // identical on every route and at every zoom level, instead of each piece
+  // drawing (or not drawing) its own edge. It runs from under the dark header
+  // down to the dark footer, which close the column themselves.
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    const root = document.documentElement;
+    const set = () => {
+      const h = document.querySelector(".site-header .site-header__inner") as HTMLElement | null;
+      if (!h || window.innerWidth < 1025) { root.style.removeProperty("--wt-frame-l"); root.style.removeProperty("--wt-frame-w"); return; }
+      const r = h.getBoundingClientRect();
+      root.style.setProperty("--wt-frame-l", `${r.left}px`);
+      root.style.setProperty("--wt-frame-w", `${r.width}px`);
+      let bottom = r.bottom + window.scrollY;
+      let closed = true;
+      const footer = document.querySelector(".site-footer") as HTMLElement | null;
+      const fr = footer && getComputedStyle(footer).visibility !== "hidden" ? footer.getBoundingClientRect() : null;
+      if (fr && fr.height > 0) {
+        // The dark footer closes the page: the lines stop at its top edge.
+        bottom = fr.top + window.scrollY;
+        closed = false;
+      } else {
+        for (const sel of [".checkout-page .drawer.cart-drawer", ".home-catalog__inner"]) {
+          const e = document.querySelector(sel) as HTMLElement | null;
+          if (!e || getComputedStyle(e).visibility === "hidden") continue;
+          const b = e.getBoundingClientRect();
+          if (b.height <= 0) continue;
+          const end = b.bottom + (getComputedStyle(e).position === "fixed" ? 0 : window.scrollY);
+          if (end > bottom) bottom = end;
+        }
+      }
+      root.style.setProperty("--wt-frame-h", `${Math.round(bottom)}px`);
+      root.classList.toggle("wt-frame-closed", closed);
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    const h = document.querySelector(".site-header");
+    if (h) ro.observe(h);
+    ro.observe(document.body);
+    // Page content changes (route changes, cart card resizing) move the bottom.
+    const mo = new MutationObserver(() => requestAnimationFrame(set));
+    mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", set);
+    cleanup(() => { ro.disconnect(); mo.disconnect(); window.removeEventListener("resize", set); });
+  }, { strategy: "document-ready" });
   // Listen for open-cart events from child pages
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ cleanup }) => {
-    const handler = () => {
-      cartOpen.value = true;
-      checkoutStep.value = "details";
-      checkoutOpen.value = true;
-    };
+    // The cart and checkout are one page (/cart), so "open the cart" goes there.
+    const handler = () => { nav("/cart/"); };
     window.addEventListener("open-cart", handler);
     cleanup(() => window.removeEventListener("open-cart", handler));
   }, { strategy: 'document-ready' });
@@ -908,7 +1028,7 @@ export default component$(() => {
     const path = track(() => loc.url.pathname);
     // The catalog strip is sticky from the top of the apparel route, so its
     // tabs are pinned there from the first frame.
-    tabsStuck.value = !path.startsWith("/privacy") && !path.startsWith("/checkout");
+    tabsStuck.value = !path.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(path);
     headerScrolled.value = false;
     if (isBrowser) document.documentElement.classList.remove("scrolled");
   });
@@ -934,7 +1054,7 @@ export default component$(() => {
       document.documentElement.classList.toggle("scrolled", window.scrollY > 60);
       // Search icon appears only once the catalog tab strip is stuck; always
       // available on the apparel route (tabs sticky from the top).
-      if ((!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout"))) {
+      if ((!loc.url.pathname.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(loc.url.pathname))) {
         tabsStuck.value = true;
       } else {
         const strip = document.querySelector(".home-catalog__header");
@@ -1303,7 +1423,7 @@ export default component$(() => {
           </Link>
           <nav class="site-header__categories">
             <Link href="/" class={loc.url.pathname === "/" ? "active" : ""}>{t("nav.home", locale.value)}</Link>
-            <Link href="/" class={(!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout")) ? "active" : ""}>{loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value)}</Link>
+            <Link href="/" class={(!loc.url.pathname.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(loc.url.pathname)) ? "active" : ""}>{loginType.value === "tech" ? t("cat.Work Wear", locale.value) : t("nav.apparel", locale.value)}</Link>
           </nav>
           <nav class="site-header__nav">
             {showSearch.value && (
@@ -1401,7 +1521,7 @@ export default component$(() => {
             )}
             {/* EN/FR toggle moved to the footer. */}
             {(
-            <button class={`cart-btn ${cart.items.length > 0 ? "cart-btn--active" : ""}`} onClick$={() => { if (isCheckout.value) { try { sessionStorage.setItem("reopen-cart", "1"); } catch { /* ignore */ } nav("/"); return; } cartOpen.value = !cartOpen.value; if (cartOpen.value) menuOpen.value = false; if (!cartOpen.value) checkoutStep.value = "cart"; }}>
+            <button class={`cart-btn ${cart.items.length > 0 ? "cart-btn--active" : ""}`} onClick$={() => { menuOpen.value = false; nav(isCheckout.value ? "/" : "/cart/"); }}>
               <span class="cart-btn__label cart-btn__label-full">{t("cart.mycart", locale.value)}</span>
               <span class="cart-btn__label-short">{t("cart.short", locale.value)}</span>
               {cartOpen.value && !isCheckout.value ? (
@@ -1524,13 +1644,13 @@ export default component$(() => {
             </div>
             <div class="nav-drawer__links">
               {loginType.value === "tech" && (
-                <Link href="/" class={`nav-drawer__link ${(!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout")) ? "active" : ""}`} onClick$={() => { menuOpen.value = false; window.dispatchEvent(new CustomEvent("select-category", { detail: "Work Wear" })); }}>
+                <Link href="/" class={`nav-drawer__link ${(!loc.url.pathname.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(loc.url.pathname)) ? "active" : ""}`} onClick$={() => { menuOpen.value = false; window.dispatchEvent(new CustomEvent("select-category", { detail: "Work Wear" })); }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M4 6h16v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/><path d="M4 6l-2 4v2h4V8"/><path d="M20 6l2 4v2h-4V8"/></svg>
                   {t("cat.Work Wear", locale.value)}
                 </Link>
               )}
               {loginType.value === "safety" && (
-                <Link href="/" class={`nav-drawer__link ${(!loc.url.pathname.startsWith("/privacy") && !loc.url.pathname.startsWith("/checkout")) ? "active" : ""}`} onClick$={() => { menuOpen.value = false; window.dispatchEvent(new CustomEvent("select-category", { detail: "Flame Resistant" })); }}>
+                <Link href="/" class={`nav-drawer__link ${(!loc.url.pathname.startsWith("/privacy") && !/^\/(cart|checkout)\b/.test(loc.url.pathname)) ? "active" : ""}`} onClick$={() => { menuOpen.value = false; window.dispatchEvent(new CustomEvent("select-category", { detail: "Flame Resistant" })); }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
                   {t("cat.Flame Resistant", locale.value)}
                 </Link>
@@ -1786,7 +1906,7 @@ export default component$(() => {
                   </span>
                   <button
                     class="btn btn--primary cart-drawer__order-btn"
-                    onClick$={() => { nav("/checkout/"); }}
+                    onClick$={() => { nav("/cart/"); }}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
                     {t("cart.checkout", locale.value)}
