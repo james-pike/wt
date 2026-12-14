@@ -21206,3 +21206,51 @@ html body .product-modal__qty { width: auto !important; }
   html body .checkout-page .cart-drawer .checkout-modal__form.checkout-modal__form .checkout-modal__field input,
   html body .checkout-page .cart-drawer .checkout-modal__form.checkout-modal__form .checkout-modal__field select { width: 100% !important; box-sizing: border-box; }
 }
+
+/* "More …" carousel: every slide keeps its set width. A long one-line title
+   was stretching its slide (and so its photo) wider than the others. */
+html body .related-carousel .related-carousel__slide { min-width: 0 !important; overflow: hidden; }
+html body .related-carousel .related-carousel__slide > .product-card { width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+
+/* Product page: brand name above the title. */
+html body .product-modal__details .pdp-brand {
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #c2600f; margin: 0 0 4px; line-height: 1.2;
+}
+
+/* Desktop footer a little shorter (86px -> 72px). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .site-footer .site-footer__inner { padding-top: 12px !important; padding-bottom: calc(var(--wills-strip) + 12px) !important; }
+}
+
+/* Desktop footer: the back-to-top tab scaled down with the shorter footer
+   (96x64 -> 80x52), and a thinner orange strip along the bottom (11px -> 8px). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .site-footer { --wills-strip: 8px; padding-left: 120px !important; }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__totop {
+    width: 80px !important; height: 52px !important;
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%) !important;
+  }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__totop svg { width: 23px !important; height: 23px !important; }
+}
+
+/* Desktop: the header's black band and orange strip stop at the store column
+   instead of running the full width of the window. */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .site-header.site-header::after { left: 0 !important; right: 0 !important; }
+}
+
+/* Desktop: the margin dots fade in away from the store column. A white wash
+   sits over the dots: solid beside the column (and 16px beyond its edges),
+   clearing to nothing at the window edges, so the dots are only at full
+   strength at the far sides. */
+@media (min-width: 1000px) {
+  html body:not(#cm):not(#wt),
+  html body:not(#cm):not(#wt) .apparel-page {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0) 0, #ffffff calc(50% - 816px), #ffffff calc(50% + 816px), rgba(255, 255, 255, 0) 100%),
+      radial-gradient(circle, rgba(0, 0, 0, 0.06) 1px, rgba(0, 0, 0, 0) 1px) !important;
+    background-size: 100% 100%, 9px 9px !important;
+    background-repeat: no-repeat, repeat !important;
+  }
+}

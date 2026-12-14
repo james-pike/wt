@@ -21,20 +21,63 @@ async function fetchAndWrite() {
   // truth for most fields, but these title/category tweaks live here so they
   // survive every regeneration — editing products.ts directly does NOT persist
   // (this script overwrites it on every build). Update the DB to retire one.
+  const CONDENSED_DETAILS: Record<string, string[]> = existsSync("scripts/condensed-details.json")
+    ? JSON.parse(readFileSync("scripts/condensed-details.json", "utf8")) : {};
+  // Product titles (applied after OVERRIDES, so these win). Every title reads
+  // as at least four words once the brand and Men's/Women's are set aside: the
+  // short ones gain a word taken from the product's own details.
+  const TITLES: Record<string, string> = {
+    "WT-7": "Women’s ATC Essential Performance Wicking Tee",
+    "WT-8": "Unisex ATC Essential Performance Wicking Tee",
+    "WT-28": "Women’s ATC Everyday Cotton Short-Sleeve Tee",
+    "WT-27": "Unisex ATC Everyday Cotton Short-Sleeve Tee",
+    "WT-11": "Adult Full Zip Fleece Sweatshirt",
+    "WT-22": "Women’s Devon & Jones Classic V-Neck Knit Sweater",
+    "WT-23": "Men’s Devon & Jones Classic V-Neck Knit Sweater",
+    "WT-25": "Men’s Tremblant Brushed-Back Knit Sweater",
+    "WT-47": "Women’s Tremblant Brushed-Back Knit Sweater",
+    "WT-3": "Women’s Under Armour Moisture-Wicking Textured Tech Polo",
+    "WT-18": "Men’s Under Armour Moisture-Wicking Textured Tech Polo",
+    "WT-9": "Men’s The North Face Windproof Down Hybrid Jacket",
+    "WT-10": "Women’s The North Face Windproof Down Hybrid Jacket",
+    "WT-12": "Women’s Coal Harbour Everyday Soft Shell Jacket",
+    "WT-13": "Men’s Coal Harbour Everyday Soft Shell Jacket",
+    "WT-51": "Women’s Mercer Faux-Down Insulated Vest",
+    "WT-52": "Men’s Mercer Faux-Down Insulated Vest",
+    "WT-59": "Sherpa-Lined Cotton Canvas Vest",
+    "WT-61": "Insulated Quilted Freezer Jacket",
+    "WT-62": "Bird’s-Eye Moisture-Wicking Safety T-Shirt",
+    "WT-64": "Cotton-Lined Full-Zip Safety Hoodie",
+    "WT-65": "Anti-Pill Fleece Safety Hoodie",
+    "WT-70": "Handyman® 7-in-1 Convertible Jacket",
+    "WT-72": "Insulated Quilted Safety Vest",
+    "WT-83": "Insulated Safety Driver’s Jacket",
+    "WT-85": "Optimum Cotton Safety T-Shirt",
+    "WT-86": "Ladies Everyday Cotton Hi-Vis T-Shirt",
+    // No "Hat –" prefix on the toques.
+    "WT-37": "Everyday Knit Cuff Toque",
+    "WT-57": "Everyday Pompon Cuff Toque",
+  };
   const OVERRIDES: Record<string, Partial<{ name: string; category: string; sizes: string; img: string; details: string; price: number; colors: string[] }>> = {
     // Team Tech half-/quarter-zip pullovers are sweaters, not T-shirts. (Set
     // here, not in the DB — the DB is shared with the old Wills site.)
+    // Titles: no "Hat –" prefix on the toques; the Tough Duck quilted vest is
+    // named as insulated.
+    "WT-37": { name: "Everyday knit cuff toque" },
+    "WT-57": { name: "Everyday pompon cuff toque" },
     "WT-2": { category: "Sweaters" },
     "WT-6": { category: "Sweaters" },
     // Polos stay in "Shirts" (shown as "T-Shirts & Polos").
-    // Woven button-up shirts get their own collection.
-    "WT-1": { category: "Dress Shirts" },   // Men's Easy Blend Twill Dress Shirt
-    "WT-26": { category: "Dress Shirts" },  // Men's Core365 Operate LS Twill Shirt
-    "WT-42": { category: "Dress Shirts" },  // Men's Core365 Optimum SS Twill Shirt
-    "WT-30": { category: "Dress Shirts" },  // Men's Stirling SS Shirt
-    "WT-32": { category: "Dress Shirts" },  // Women's Stirling SS Shirt
-    "WT-31": { category: "Dress Shirts" },  // Women's Wilshire LS Shirt
-    "WT-33": { category: "Dress Shirts" },  // Men's Wilshire LS Shirt
+    // Woven button-up (dress) shirts are part of "Shirts" (shown as "Shirts &
+    // Polos"); they are kept together at the end of that group (DRESS_SHIRTS,
+    // below). Set here so they stay in Shirts whatever the shared DB says.
+    "WT-1": { category: "Shirts" },   // Men's Easy Blend Twill Dress Shirt
+    "WT-26": { category: "Shirts" },  // Men's Core365 Operate LS Twill Shirt
+    "WT-42": { category: "Shirts" },  // Men's Core365 Optimum SS Twill Shirt
+    "WT-30": { category: "Shirts" },  // Men's Stirling SS Shirt
+    "WT-32": { category: "Shirts" },  // Women's Stirling SS Shirt
+    "WT-31": { category: "Shirts" },  // Women's Wilshire LS Shirt
+    "WT-33": { category: "Shirts" },  // Men's Wilshire LS Shirt
     // Hi-vis line: "Hi-Vis" is shown as a tag by the colour swatches (HI_VIS
     // below), not in the name; style codes and the Viking brand name (already
     // on the brand chip / logo) are left out of the names too.
@@ -49,7 +92,7 @@ async function fetchAndWrite() {
     "WT-68": { name: "Women’s Tricot Poly Interlock Safety Vest – Zipper Closure" },
     "WT-70": { name: "Handyman® 7-in-1 Jacket" },
     "WT-71": { name: "Fleece Unlined Safety Hoodie" },
-    "WT-72": { name: "Quilted Vest" },
+    "WT-72": { name: "Insulated Quilted Vest" },
     "WT-73": { name: "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt" },
     "WT-74": { name: "Ultra Cotton Pocket T-Shirt" },
     "WT-83": { name: "Safety Driver’s Jacket" },
@@ -143,6 +186,7 @@ async function fetchAndWrite() {
         // Login-group membership (e.g. ["electrical"]); drives the group views.
         portals: row.portals ? JSON.parse(row.portals) : undefined,
       })).map((p) => ({ ...p, ...OVERRIDES[p.sku] }))
+      .map((p) => (TITLES[p.sku] ? { ...p, name: TITLES[p.sku] } : p))
       .map((p) => (HI_VIS.has(p.sku) ? { ...p, hiVis: true } : p))
       .map((p) => {
         // Extra points from the live Wills store's descriptions: swap a vague
@@ -156,6 +200,12 @@ async function fetchAndWrite() {
           const at = bullets.findIndex((b) => b.startsWith("#"));
           bullets.splice(at === -1 ? bullets.length : at, 0, ...add);
         }
+        // Condensed bullets (scripts/condensed-details.json): one consistent
+        // short form for every product page — fabric and weight first, then up
+        // to five key features, then the "#code". When a product has an entry
+        // it replaces the longer list built above. No commas inside a bullet.
+        const condensed = CONDENSED_DETAILS[p.sku];
+        if (condensed) bullets = condensed;
         return { ...p, details: bullets.join(", ") };
       });
 
@@ -223,6 +273,39 @@ async function fetchAndWrite() {
     // in the DB — the DB is shared with the old Wills site.
     const DEFAULT_COLOUR: Record<string, string> = {
       "WT-27": "#FF8F6C", // Unisex Cotton Tee: Neon Orange Heather
+      // Variety on the catalog: where a product has a photo per colour, some
+      // open on a navy / charcoal / grey / royal instead of black. Kept to those
+      // few muted shades on purpose (no brights); the rest stay black.
+      "WT-7": "#1D4F91",  // Women's Essential Performance Tee: True Royal
+      "WT-28": "#3B4559", // Women's Cotton Tee: Heather Navy (was Aquatic Blue)
+      "WT-29": "#333F48", // Women's CrownLux Polo: Graphite
+      "WT-40": "#1f2a44", // Men's CrownLux Polo: Navy
+      "WT-3": "#393e5d",  // Women's Under Armour Tech Polo: Midnight Navy
+      "WT-2": "#393e5d",  // Women's Team Tech Half-Zip: Midnight Navy
+      "WT-6": "#5f5b5c",  // Men's Team Tech Quarter-Zip: Castlerock
+      "WT-11": "#1f2a44", // Adult Full Zip Sweatshirt: Navy
+      "WT-14": "#6c6f70", // Men's Frazier Eco Knit Jacket: Heather Charcoal
+      "WT-15": "#001c54", // Women's Frazier Eco Knit Jacket: Vintage Navy
+      "WT-22": "#1f2a44", // Women's Classic V-Neck Sweater: Navy
+      "WT-23": "#333F48", // Men's Classic V-Neck Sweater: Graphite
+      "WT-25": "#1c457b", // Men's Tremblant Knit Sweater: Metro Blue Heather
+      "WT-47": "#373534", // Women's Tremblant Knit Sweater: Black Smoke Heather
+      "WT-39": "#55585b", // Men's Rigi Eco Knit Full Zip: Heather Dark Charcoal
+      "WT-43": "#001c54", // Women's Rigi Eco Knit Full Zip: Vintage Navy
+      "WT-54": "#3B4559", // Men's Active Vintage 1/4 Zip: Navy Heather
+      "WT-12": "#333F48", // Women's Coal Harbour Soft Shell: Graphite
+      "WT-13": "#00263E", // Men's Coal Harbour Soft Shell: Midnight Blue
+      "WT-20": "#676d76", // Women's Jasper Full Zip Fleece: Classic Navy/White
+      "WT-51": "#1f2a44", // Women's Mercer Insulated Vest: Navy
+      "WT-52": "#7f8684", // Men's Mercer Insulated Vest: Steel Grey
+      "WT-1": "#1f2a44",  // Men's Easy Blend Twill Dress Shirt: Navy
+      "WT-26": "#53565a", // Men's Operate LS Twill Shirt: Carbon
+      "WT-42": "#22304a", // Men's Optimum SS Twill Shirt: Classic Navy
+      "WT-31": "#1f2a44", // Women's Wilshire LS Shirt: Navy
+      "WT-32": "#5e5c60", // Women's Stirling SS Shirt: Grey Storm
+      "WT-33": "#a1a8b0", // Men's Wilshire LS Shirt: Grey
+      "WT-73": "#1f2a44", // Men's Ultra Cotton LS Pocket T-Shirt: Navy
+      "WT-74": "#53565A", // Ultra Cotton Pocket T-Shirt: Charcoal
     };
     foldedProducts = foldedProducts.map((p) => {
       const hex = DEFAULT_COLOUR[p.sku];
@@ -231,14 +314,43 @@ async function fetchAndWrite() {
       const img = i >= 0 ? p.imgs?.[i] : undefined;
       return img && img !== NO_PHOTO ? { ...p, img } : p;
     });
+    // Collections (set here, not in the shared DB):
+    //  - "Safety Jackets": the hi-vis / safety jackets and safety hoodies, taken
+    //    out of Work Wear.
+    //  - Jackets join Sweaters (shown as "Sweaters & Jackets"): the sweaters
+    //    keep their order and the jackets follow them as a block.
+    {
+      const SAFETY_JACKETS = new Set([
+        "WT-60", "WT-61", "WT-70", "WT-83", "WT-88", // jackets
+        "WT-64", "WT-65", "WT-66", "WT-71",          // safety hoodies
+      ]);
+      const wasJacket = new Set(foldedProducts.filter((p) => p.category === "Jackets").map((p) => p.sku));
+      foldedProducts = foldedProducts.map((p) =>
+        SAFETY_JACKETS.has(p.sku) ? { ...p, category: "Safety Jackets" }
+          : wasJacket.has(p.sku) ? { ...p, category: "Sweaters" } : p);
+      const inGroup = (p: { category: string }) => p.category === "Sweaters";
+      const group = foldedProducts.filter(inGroup)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => (wasJacket.has(a.p.sku) ? 1 : 0) - (wasJacket.has(b.p.sku) ? 1 : 0) || a.i - b.i)
+        .map((x) => x.p);
+      let g = 0;
+      foldedProducts = foldedProducts.map((p) => (inGroup(p) ? group[g++] : p));
+    }
     // Shirts collection cheapest first (ties keep the DB order), so the $15
     // tees lead instead of the $69 Under Armour polo. Only the Shirts slots are
     // reordered; every other product keeps its place.
     {
       const isShirt = (p: { category: string }) => p.category === "Shirts";
+      const LAST_IN_SHIRTS = new Set(["WT-27"]);
+      // Dress shirts sit together after the tees and polos (cheapest first).
+      const DRESS_SHIRTS = new Set(["WT-1", "WT-26", "WT-42", "WT-30", "WT-32", "WT-31", "WT-33"]);
+      const rank = (sku: string) => (DRESS_SHIRTS.has(sku) ? 2 : LAST_IN_SHIRTS.has(sku) ? 1 : 0);
       const shirts = foldedProducts.filter(isShirt)
         .map((p, i) => ({ p, i }))
-        .sort((a, b) => (Number(a.p.price) || 0) - (Number(b.p.price) || 0) || a.i - b.i)
+        // The Unisex Cotton Tee opens on neon orange, which is too loud for the
+        // first screen: it goes after the other tees and polos (still orange).
+        .sort((a, b) => rank(a.p.sku) - rank(b.p.sku)
+          || (Number(a.p.price) || 0) - (Number(b.p.price) || 0) || a.i - b.i)
         .map((x) => x.p);
       let k = 0;
       foldedProducts = foldedProducts.map((p) => (isShirt(p) ? shirts[k++] : p));

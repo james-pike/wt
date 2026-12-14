@@ -193,19 +193,23 @@ const BRAND_LIST = [
   "Yeti", "2 Buds",
 ];
 // Brand overrides by SKU, for a product whose brand is missing from the sm SKU
-// manager data and isn't in its name. (None needed today.)
-const BRAND_BY_SKU: Record<string, string> = {};
+// manager data (it files these under "Other") and isn't in its name. Each was
+// identified from the manufacturer code in the product's details.
+const BRAND_BY_SKU: Record<string, string> = {
+  "WT-34": "Cap America",       // i5000 Lightweight Low Profile Cap
+  "WT-35": "ATC",               // C105 Everyday Knit Skull Cap
+  "WT-37": "ATC",               // C100 Everyday Knit Cuff Toque
+  "WT-57": "ATC",               // C1202 Everyday Pom Pom Cuff Toque
+  "WT-63": "Canada Sportswear", // S05750 Fairway Cotton/Poly Jersey Polo
+  "WT-71": "Tough Duck",        // S494 Fleece Unlined Safety Hoodie
+  "WT-72": "Tough Duck",        // SV05 Quilted Safety Vest
+  "WT-83": "Tough Duck",        // SJ50 safety jacket
+};
 // Shorter titles shown on the GALLERY CARD only (the PDP keeps the full name).
 // The shortest Wills names get the fuller wording the sister stores use for the
 // same garment (matched by manufacturer code). The brand is on the chip.
 const CARD_TITLE_OVERRIDE: Record<string, string> = {
-  "WT-18": "Men's Moisture-Wicking Tech Polo",    // UA 1370399 (MN / CM / SG)
-  "WT-3": "Women's Moisture-Wicking Tech Polo",   // UA 1370431
-  "WT-27": "Unisex Everyday Cotton T-Shirt",      // ATC1000 (TM)
-  "WT-28": "Women's Everyday Cotton T-Shirt",     // ATC1000L (TM)
   "WT-5": "Unisex Everyday Cotton LS T-Shirt",    // ATC1015 (TM)
-  "WT-13": "Men's Everyday Soft Shell Jacket",    // Coal Harbour J7603 (MN / CM / SG)
-  "WT-12": "Women's Everyday Soft Shell Jacket",  // Coal Harbour L7603
   "WT-30": "Men's Stirling SS Woven Twill Shirt",   // Trimark 17745 (TM)
   "WT-32": "Women's Stirling SS Woven Twill Shirt", // Trimark 97745
   "WT-33": "Men's Wilshire LS Woven Twill Shirt",   // Trimark 17744 (TM)
@@ -940,7 +944,36 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
       const i = CLOTHING_CATEGORIES.indexOf(c);
       return i === -1 ? CLOTHING_CATEGORIES.length : i;
     };
-    const ordered = [...clothing].sort((a, b) => catRank(a.category) - catRank(b.category));
+    const grouped = [...clothing].sort((a, b) => catRank(a.category) - catRank(b.category));
+    // "All" opens on a mix of shirts & polos and sweaters & jackets rather
+    // than a long run of shirts. Products whose photos follow the colour
+    // swatches (one photo per colour) lead; the rest of the two categories
+    // follow. Inside each of those two tiers the categories are spread evenly,
+    // each keeping its own order. Headwear, workwear, safety jackets and
+    // footwear then follow as whole groups, in that order.
+    const MIXED_CATS = new Set(["Shirts", "Sweaters"]);
+    const hasColourPhotos = (p: { imgs?: string[]; colors?: string[] }) =>
+      !!p.imgs && !!p.colors && p.colors.length > 1 && p.imgs.length === p.colors.length &&
+      !p.imgs.some((s) => s.includes("no-photo"));
+    const spread = <T extends { category: string }>(list: T[]) => {
+      const perCat: Record<string, number> = {};
+      for (const p of list) perCat[p.category] = (perCat[p.category] ?? 0) + 1;
+      const seen: Record<string, number> = {};
+      return list
+        .map((p, i) => {
+          const k = seen[p.category] ?? 0;
+          seen[p.category] = k + 1;
+          return { p, i, pos: (k + 0.5) / perCat[p.category] };
+        })
+        .sort((a, b) => a.pos - b.pos || a.i - b.i)
+        .map((x) => x.p);
+    };
+    const mixable = grouped.filter((p) => MIXED_CATS.has(p.category));
+    const ordered = [
+      ...spread(mixable.filter(hasColourPhotos)),
+      ...spread(mixable.filter((p) => !hasColourPhotos(p))),
+      ...grouped.filter((p) => !MIXED_CATS.has(p.category)),
+    ];
     // Display exception: the two Roots Fleeces (CAR-31 Men's, CAR-32 Women's) are
     // categorised as Jackets (so they filter under Jackets), but in the "All" grid
     // they're pulled out of the Jackets group and shown lower down, immediately

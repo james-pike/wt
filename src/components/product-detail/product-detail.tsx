@@ -821,14 +821,11 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             )}
           </div>
           <div class="product-modal__details">
+            {/* Brand above the title (as on the safety kit site's product pages),
+                so the title itself never repeats the brand name. */}
+            {brandOf(p) && <div class="pdp-brand">{brandOf(p)}</div>}
             <h2 class="product-modal__name">
-              {brandOf(p) ? (
-                <>
-                  {/* The brand's logo is on the photo, so the title drops the brand name;
-                      brands with no logo keep it in the title. */}
-                  {PDP_BRAND_LOGOS[brandOf(p) as string] ? stripBrand(p.name, brandOf(p)) : p.name}
-                </>
-              ) : p.name}
+              {brandOf(p) ? stripBrand(p.name, brandOf(p)) : p.name}
             </h2>
             {!hidePrice && (() => {
               // Tall fit costs more on some SKUs. The fit is either a Regular/Tall
