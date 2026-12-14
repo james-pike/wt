@@ -21284,3 +21284,17 @@ html body:not(#cm):not(#wt) .site-header.site-header--search-open .site-header__
 @media (min-width: 601px) and (max-width: 1024px) {
   html body:not(#cm):not(#wt) .site-footer .site-footer__legal-row { margin-left: auto !important; }
 }
+
+/* Footer language button: squarer corners. */
+html body:not(#cm):not(#wt) .site-footer .locale-btn--footer { border-radius: 3px !important; }
+
+/* Phone / stacked checkout: no "Order details" heading above the gift card
+   field, as on the Milestone Awards checkout (the field leads). */
+@media (max-width: 999px) {
+  html body .checkout-page .checkout-modal__form-title { display: none !important; }
+}
+
+/* Desktop footer a hair taller (69px -> 73px). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .site-footer .site-footer__inner { padding-top: 14px !important; padding-bottom: calc(var(--wills-strip) + 14px) !important; }
+}

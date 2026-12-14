@@ -21,7 +21,7 @@ export const hidesPrices = (_loginType: string | null | undefined): boolean => f
 // Gift-card logins can ALSO pay by purchase order ("Purchase order" beside
 // "Gift card" at the top of the checkout). Set to false to make those logins
 // gift-card-only, exactly like Milestone Awards.
-export const GIFT_LOGINS_ALLOW_PO = true;
+export const GIFT_LOGINS_ALLOW_PO = false;
 /** May this login check out by purchase order? */
 export const poAllowed = (loginType: string | null | undefined): boolean =>
   !giftCheckout(loginType) || GIFT_LOGINS_ALLOW_PO;

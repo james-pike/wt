@@ -19,6 +19,12 @@ import { getLogoConfig } from "../../data/logo-placements";
 // of re-measuring (which could make titles visibly re-settle).
 type TitleFit = { fs: string; ls: string; ws: string; ov: string; long: boolean; wide: boolean; lines: string | null };
 const TITLE_FIT_CACHE = new Map<string, TitleFit>();
+// The last fit of each product's title at a given window width. A card that
+// mounts later (switching category) renders with this fit already in its
+// markup, so the title is there with the card instead of appearing a few
+// frames later once the fit script has run.
+const TITLE_PRE = new Map<string, TitleFit>();
+const preKey = (sku: string) => `${sku}|${typeof window !== "undefined" ? window.innerWidth : 0}`;
 
 export { CLOTHING_CATEGORIES, CATEGORY_ICONS };
 
@@ -451,9 +457,13 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
       const fontsReady = (document as any).fonts?.status === "loaded";
       const key = keyFor(pw);
       const hit = fontsReady ? TITLE_FIT_CACHE.get(key) : undefined;
-      if (hit) { apply(hit); return; }
+      if (hit) { apply(hit); TITLE_PRE.set(preKey(sku), hit); return; }
       fit();
-      if (fontsReady && card && card.getBoundingClientRect().width > 0) TITLE_FIT_CACHE.set(key, snapshot());
+      if (fontsReady && card && card.getBoundingClientRect().width > 0) {
+        const snap = snapshot();
+        TITLE_FIT_CACHE.set(key, snap);
+        TITLE_PRE.set(preKey(sku), snap);
+      }
     };
     const fit = () => {
       // Phones + tablet narrow (<=999px): titles wrap to (up to) two lines. One
@@ -563,6 +573,8 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
 
   // Effective hidden-colour set for THIS product — empty when the SKU is exempt
   // (so all its colours render), otherwise the global declutter set.
+  // Title fit remembered from an earlier mount of this product (client only).
+  const titlePre = typeof window !== "undefined" ? TITLE_PRE.get(preKey(sku)) : undefined;
   const hiddenColors = CARD_SHOW_ALL_COLORS.has(sku) ? EMPTY_COLOR_SET : CARD_HIDDEN_COLORS;
 
   const allColors = item.colors || [];
@@ -660,8 +672,14 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
         )}
       </div>
       <div class="product-card__info">
-        <div class="product-card__name-row">
-          <div class="product-card__name" ref={nameRef}>
+        <div class={`product-card__name-row${titlePre?.wide ? " product-card__name-row--wide" : ""}`}>
+          <div
+            class={`product-card__name${titlePre?.long ? " product-card__name--long" : ""}`}
+            ref={nameRef}
+            data-fitted={titlePre ? "1" : undefined}
+            data-lines={titlePre?.lines ?? undefined}
+            style={titlePre ? { fontSize: titlePre.fs, letterSpacing: titlePre.ls, whiteSpace: titlePre.ws, overflow: titlePre.ov } : undefined}
+          >
             {/* Gender moved off the title into the sizes row ("Women's XS - 3XL"). */}
             <span class="product-card__name-text">
               {(() => {
