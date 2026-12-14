@@ -21254,3 +21254,33 @@ html body .product-modal__details .pdp-brand {
     background-repeat: no-repeat, repeat !important;
   }
 }
+
+/* Phone and tablet footer scaled down like the desktop one: a single row with
+   the back-to-top tab on the left and the email beside it, instead of the
+   email stacked above the tab (phone 137px -> 58px tall). */
+@media (max-width: 1024px) {
+  html body:not(#cm):not(#wt) .site-footer { padding-top: 0 !important; padding-left: 92px !important; }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__inner {
+    padding-top: 14px !important; padding-bottom: calc(var(--wills-strip) + 14px) !important;
+  }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__col,
+  html body:not(#cm):not(#wt) .site-footer .site-footer__contact-block {
+    align-items: flex-start !important; justify-content: flex-start !important; text-align: left !important; margin: 0 !important;
+  }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__totop {
+    width: 64px !important; height: 42px !important; left: 12px !important;
+    clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%) !important;
+  }
+  html body:not(#cm):not(#wt) .site-footer .site-footer__totop svg { width: 20px !important; height: 20px !important; }
+}
+
+/* Open search field on the dark header: the magnifier and the close X were
+   dark grey on black and could not be seen. White, like the typed text. */
+html body:not(#cm):not(#wt) .site-header.site-header--search-open .site-header__search > svg { color: #ffffff !important; stroke: #ffffff !important; opacity: 0.9; }
+html body:not(#cm):not(#wt) .site-header.site-header--search-open .site-header__search-close,
+html body:not(#cm):not(#wt) .site-header.site-header--search-open .site-header__search-close svg { color: #ffffff !important; stroke: #ffffff !important; }
+
+/* Tablet footer row: the language button sits at the right edge. */
+@media (min-width: 601px) and (max-width: 1024px) {
+  html body:not(#cm):not(#wt) .site-footer .site-footer__legal-row { margin-left: auto !important; }
+}
