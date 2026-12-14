@@ -21298,3 +21298,18 @@ html body:not(#cm):not(#wt) .site-footer .locale-btn--footer { border-radius: 3p
 @media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .site-footer .site-footer__inner { padding-top: 14px !important; padding-bottom: calc(var(--wills-strip) + 14px) !important; }
 }
+
+/* Header search on the dark bar: typed text and caret are white at every
+   width (on desktop they were near-black and could not be read), and the
+   magnifier stays white whether or not the field is open. */
+html body:not(#cm):not(#wt) .site-header .site-header__search .site-header__search-input {
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; caret-color: #ffffff !important;
+}
+html body:not(#cm):not(#wt) .site-header .site-header__search > svg { color: #ffffff !important; stroke: #ffffff !important; }
+
+/* Desktop sidebar: no "Collections" heading — the list starts with the All bar,
+   flush under the header. */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav-head { display: none !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { padding-top: 0 !important; }
+}
