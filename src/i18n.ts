@@ -281,7 +281,7 @@ const translations = {
   "cat.Work Wear": { en: "Workwear", fr: "Travail" },
   "cat.Flame Resistant": { en: "Flame Resistant", fr: "Vêtements ignifuges" },
   "cat.Shirts": { en: "Shirts & Polos", fr: "Chandails et polos" },
-  "cat.Sweaters": { en: "Sweaters & Jackets", fr: "Chandails et manteaux" },
+  "cat.Sweaters": { en: "Jackets & Sweaters", fr: "Manteaux et chandails" },
   "cat.Footwear": { en: "Safety Footwear", fr: "Chaussures de sécurité" },
   "cat.Headwear": { en: "Headwear", fr: "Couvre-chefs" },
   "cat.Pants": { en: "Pants", fr: "Pantalons" },
