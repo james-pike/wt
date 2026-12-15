@@ -21309,7 +21309,7 @@ html body:not(#cm):not(#wt) .site-header .site-header__search > svg { color: #ff
 
 /* Desktop sidebar: no "Collections" heading — the list starts with the All bar,
    flush under the header. */
-@media (min-width: 99999px) { /* COMPARE: Collections heading temporarily back */
+@media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav-head { display: none !important; }
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { padding-top: 0 !important; }
 }
@@ -21501,11 +21501,11 @@ html body .checkout-result .btn--primary:hover {
   background: #f58322 !important; color: #ffffff !important; border: 1px solid #d96c12 !important;
   text-shadow: none !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18) !important;
 }
-@media (min-width: 99999px) { /* COMPARE: Collections heading temporarily back */
+@media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog .home-catalog__filters { padding-top: 0 !important; }
 }
 /* The header's drop shadow falls on the top of the All bar; a little extra top
    padding keeps its label looking centred. */
-@media (min-width: 99999px) { /* COMPARE: Collections heading temporarily back */
+@media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 7px !important; }
 }
