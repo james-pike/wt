@@ -21528,3 +21528,11 @@ html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing:
     background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px) !important;
   }
 }
+
+/* Sidebar: when another category is selected, the All row keeps a thin orange
+   strip along its top (under the header), matching the header's top bar. */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type:not(.active) {
+    box-shadow: inset 0 4px 0 #f58322 !important;
+  }
+}
