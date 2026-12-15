@@ -21589,3 +21589,19 @@ html body:not(#cm):not(#wt) .product-carousel__slide { object-fit: contain !impo
 }
 html body .login-modal.login-modal--split,
 html body .login-overlay .login-modal.login-modal--split { background: #ebeae7 !important; }
+
+/* Header orange top bar on phone and tablet: one even 4px strip across the
+   whole header, the same as above the logo (it was 2px thicker past the logo),
+   matching the desktop fix. */
+@media (max-width: 600px) {
+  html body:not(#cm):not(#wt) .site-header.site-header,
+  html body:not(#cm):not(#wt) .site-header.site-header::after {
+    background-image: linear-gradient(#f58322 0, #f58322 5px, #14110e 5px) !important;
+  }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  html body:not(#cm):not(#wt) .site-header.site-header,
+  html body:not(#cm):not(#wt) .site-header.site-header::after {
+    background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px) !important;
+  }
+}
