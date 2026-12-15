@@ -21515,7 +21515,7 @@ html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing:
 
 /* Desktop sidebar: tighter rows — less vertical space between categories. */
 @media (min-width: 1025px) {
-  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { gap: 0 !important; row-gap: 0 !important; }
-  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; }
-  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 5px !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { gap: 2px !important; row-gap: 2px !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item { padding-top: 3px !important; padding-bottom: 3px !important; min-height: 0 !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 6px !important; }
 }
