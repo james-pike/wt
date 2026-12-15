@@ -501,7 +501,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-25",
-    "name": "Men’s Tremblant Brushed-Back Knit Sweater",
+    "name": "Men’s Tremblant Knit Sweater",
     "category": "Sweaters",
     "sizes": "S - 3XL",
     "badge": "",
@@ -670,7 +670,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-47",
-    "name": "Women’s Tremblant Brushed-Back Knit Sweater",
+    "name": "Women’s Tremblant Knit Sweater",
     "category": "Sweaters",
     "sizes": "XS - 3XL",
     "badge": "",
