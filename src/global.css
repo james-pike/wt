@@ -21519,3 +21519,12 @@ html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing:
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item { padding-top: 3px !important; padding-bottom: 3px !important; min-height: 0 !important; }
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 6px !important; }
 }
+
+/* Header: the orange top bar is the same thickness across the whole header as
+   it is above the logo (it was 2px thicker past the logo). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .site-header.site-header,
+  html body:not(#cm):not(#wt) .site-header.site-header::after {
+    background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px) !important;
+  }
+}
