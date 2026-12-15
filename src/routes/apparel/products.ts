@@ -2048,7 +2048,7 @@ export const allProducts = [
     "colors": [
       "#6b3f2a"
     ],
-    "price": 259.95,
+    "price": 259,
     "img": "/skus/WT-82.png",
     "imgs": [
       "/skus/WT-82.png"

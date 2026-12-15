@@ -187,6 +187,8 @@ async function fetchAndWrite() {
         portals: row.portals ? JSON.parse(row.portals) : undefined,
       })).map((p) => ({ ...p, ...OVERRIDES[p.sku] }))
       .map((p) => (TITLES[p.sku] ? { ...p, name: TITLES[p.sku] } : p))
+      // Price set by hand: Blundstone XFR 962 is a flat $259 (the list price is $259.95).
+      .map((p) => (p.sku === "WT-82" ? { ...p, price: 259 } : p))
       .map((p) => (HI_VIS.has(p.sku) ? { ...p, hiVis: true } : p))
       .map((p) => {
         // Extra points from the live Wills store's descriptions: swap a vague
