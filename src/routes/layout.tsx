@@ -291,7 +291,10 @@ export const useSubmitOrder = routeAction$(
       const testNo = "WT-TEST";
       let origin = url.origin;
       try { let b = (env.get("SITE_URL") || url.origin || "").trim(); if (b && !/^https?:\/\//i.test(b)) b = "https://" + b; origin = new URL(b).origin; } catch { origin = url.origin; }
-      if (apiKey && employee.email) {
+      // No email on a dry run: it exists to try the checkout and the success
+      // animation without creating an order or sending anything.
+      const TEST_SELF_SENDS_EMAIL = false;
+      if (TEST_SELF_SENDS_EMAIL && apiKey && employee.email) {
         await sendConfirmationEmail(
           { apiKey, from: env.get("RESEND_FROM") || env.get("VITE_RESEND_FROM") || "Wills Apparel <onboarding@resend.dev>", staffAddresses: [] },
           {

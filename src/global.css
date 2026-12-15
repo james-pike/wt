@@ -21313,3 +21313,170 @@ html body:not(#cm):not(#wt) .site-header .site-header__search > svg { color: #ff
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav-head { display: none !important; }
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { padding-top: 0 !important; }
 }
+
+/* Checkout on shorter screens (laptops): the panel is height-limited to the
+   window, so it must scroll — it had no scrolling and the form and Place Order
+   were cut off below the fold. Same as the Milestone Awards checkout. */
+html body .checkout-page .drawer.cart-drawer { overflow-y: auto !important; overscroll-behavior: contain; }
+
+/* Gift card code field: short, like the Milestone Awards one (codes are a
+   handful of characters), with Apply right beside it. */
+html body .checkout-page .checkout-modal__gift .checkout-modal__gift-row { justify-content: flex-start !important; }
+html body .checkout-page .checkout-modal__gift .checkout-modal__gift-row .checkout-modal__field {
+  flex: 0 0 auto !important; width: 160px !important; max-width: 50vw !important;
+}
+
+/* ===== Order success animation (ported from the cm store) ===== */
+/* Order success: order -> pack -> ship, ~2.3s, then the check pops in.
+   Timeline: slip 0-0.7s, box 0.63-1.4s, van 1.43-2.13s, check 2.13s. */
+.order-confirm__scene { position: relative; width: 240px; max-width: 100%; margin: -0.6rem auto 0.8rem; }
+.oc-truck {
+  display: block; width: 100%; height: auto; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 18%);
+}
+.oc-truck g { transform-box: fill-box; }
+.oc-road { stroke: #cfd9d3; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 10; }
+/* 1. order slip */
+.oc-paper { fill: #fff; stroke: #cfdad3; stroke-width: 1.5; }
+.oc-paper-head { fill: #1a3a28; }
+.oc-head-line { fill: #fff; }
+.oc-head-line--sub { fill: rgba(255, 255, 255, 0.6); }
+.oc-line { fill: #dde5e0; }
+.oc-tick { fill: none; stroke: var(--ce-green); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; animation: oc-draw 0.14s ease-out forwards; }
+.oc-tick--1 { animation-delay: 0.24s; } .oc-tick--2 { animation-delay: 0.39s; } .oc-tick--3 { animation-delay: 0.52s; }
+.oc-slip { transform-origin: 50% 100%; animation: oc-pop-up 0.24s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.oc-slip-drop { transform-origin: 50% 100%; animation: oc-slip-drop 0.24s ease-in 0.73s both; }
+/* 2. parcel */
+.oc-carton { fill: #c9a273; stroke: #a9824f; stroke-width: 1; }
+.oc-carton-lip { fill: #d3b085; }
+.oc-carton-seam { stroke: #9c7747; stroke-width: 1; }
+.oc-label { fill: #fff; stroke: #e4e0d8; stroke-width: 0.8; }
+.oc-label-line { fill: #b9c2bd; }
+.oc-barcode { stroke: #3a423e; stroke-width: 0.9; }
+.oc-flap { fill: #bb9363; stroke: #a9824f; stroke-width: 0.8; }
+.oc-tape { fill: rgba(236, 222, 190, 0.75); transform-origin: 50% 0; transform-box: fill-box; animation: oc-tape 0.15s ease-out 1.12s both; }
+.oc-sticker { transform-origin: 50% 50%; transform-box: fill-box; animation: oc-pop 0.2s cubic-bezier(0.34, 1.3, 0.64, 1) 1.23s both; }
+.oc-flap { transform-box: fill-box; }
+.oc-flap--l { transform-origin: 0 100%; animation: oc-flap-l 0.21s ease-in-out 0.91s both; }
+.oc-flap--r { transform-origin: 100% 100%; animation: oc-flap-r 0.21s ease-in-out 0.91s both; }
+.oc-parcel-in { transform-origin: 50% 100%; animation: oc-pop-up 0.21s cubic-bezier(0.34, 1.4, 0.64, 1) 0.63s both, oc-hop 0.22s ease-out 1.39s; }
+.oc-parcel { transform-origin: 50% 100%; animation: oc-load 0.08s ease-in 1.57s both; }
+/* 3. van */
+.oc-box { fill: #fff; stroke: #d5dfd9; stroke-width: 1.5; }
+.oc-stripe, .oc-cab { fill: var(--ce-green); }
+.oc-window { fill: #d6ebe0; }
+.oc-light { fill: #f5c518; }
+.oc-handle { fill: rgba(255, 255, 255, 0.55); }
+.oc-tire { fill: #1f2a24; }
+.oc-hub { fill: #e4ebe6; }
+.oc-spoke { stroke: #1f2a24; stroke-width: 2; }
+.oc-speed line { stroke: var(--ce-orange-light); stroke-width: 3; stroke-linecap: round; }
+.oc-van { animation: oc-drive 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 1.43s both; }
+.oc-body { animation: oc-bob 0.17s ease-in-out 1.43s 4; }
+.oc-wheel { transform-origin: center; animation: oc-spin 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 1.43s both; }
+.oc-speed { animation: oc-speed 0.73s ease-out 1.43s both; }
+.oc-road { animation: oc-road 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) 1.43s both; }
+.order-confirm__scene .order-confirm__check { right: -2px; top: -6px; bottom: auto; animation-delay: 2.13s; }
+@keyframes oc-draw { to { stroke-dashoffset: 0; } }
+@keyframes oc-pop-up { from { opacity: 0; transform: translateY(8px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes oc-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes oc-slip-drop { to { opacity: 0; transform: translateY(40px) scale(0.5) rotate(-6deg); } }
+@keyframes oc-flap-l { from { transform: rotate(-58deg); } to { transform: none; } }
+@keyframes oc-flap-r { from { transform: rotate(58deg); } to { transform: none; } }
+@keyframes oc-tape { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes oc-load { to { opacity: 0; transform: scale(0.8); } }
+@keyframes oc-drive { 0% { transform: translateX(-250px); } 82% { transform: translateX(5px); } 100% { transform: translateX(0); } }
+@keyframes oc-bob { 50% { transform: translateY(-1.5px); } }
+@keyframes oc-spin { from { transform: rotate(-900deg); } to { transform: rotate(0); } }
+@keyframes oc-road { from { stroke-dashoffset: -120; } to { stroke-dashoffset: 0; } }
+@keyframes oc-speed { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+/* Success modal surface: a slight off-white grey wash behind the animation,
+   fading to white, and a thin swoosh-coloured bar on the top edge. */
+.order-confirm:not(.order-confirm--error) { isolation: isolate; overflow: hidden; }
+.order-confirm:not(.order-confirm--error)::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 230px; z-index: -1; pointer-events: none;
+  background: linear-gradient(#f2f2f0, rgba(242, 242, 240, 0));
+}
+/* Top bar: straight green strip along the top edge (the card's rounded corners clip it). */
+.order-confirm:not(.order-confirm--error)::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 6px; pointer-events: none;
+  background: var(--ce-green);
+}
+/* A line along the bottom edge fills while the animation plays (2.13s); Home fades in at the same moment as the check; the
+   Home button fades in as it completes. */
+.oc-timer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 5px; pointer-events: none;
+  background: linear-gradient(90deg, #e6570c, #f27d13 45%, #f5c518);
+  animation: oc-timer 2.13s linear both;
+}
+/* Fills left to right. */
+@keyframes oc-timer { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* Success modal type; slightly squarer corners than other modals. */
+.order-confirm:not(.order-confirm--error) { border-radius: 8px; }
+.order-confirm:not(.order-confirm--error) .order-confirm__title { font-size: 1.18rem; margin-bottom: 0.2rem; }
+.order-confirm:not(.order-confirm--error) .order-confirm__text { margin-bottom: 1.55rem; font-size: 0.95rem; font-weight: 500; }
+/* Home sits small, centred along the bottom edge, out of the flow, so the card
+   keeps its height; it fades in once the animation and bottom line finish. */
+.order-confirm:not(.order-confirm--error) .order-confirm__btn {
+  position: absolute; left: 0; right: 0; bottom: 1.3rem;
+  width: fit-content; margin: 0 auto;
+  min-width: 0; padding: 0.35rem 0.85rem; font-size: 0.82rem; line-height: 1.2;
+  animation: oc-rise 0.4s cubic-bezier(0.2, 0.8, 0.25, 1) 2.13s both;
+}
+/* On phones the message spans the card, so leave a row for the button. */
+@media (max-width: 600px) {
+  .order-confirm:not(.order-confirm--error) .order-confirm__text { margin-bottom: 3.2rem; }
+  .order-confirm:not(.order-confirm--error) .order-confirm__btn { bottom: 1.52rem; }
+}
+/* Opening: backdrop fades in, the card rises into place, then the title
+   (with the order number) and message ease up in a quick stagger. */
+.order-confirm-panel { animation: oc-fade 0.25s ease-out both; }
+.order-confirm-panel .order-confirm { animation: oc-card-in 0.35s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+.order-confirm:not(.order-confirm--error) .order-confirm__title,
+.order-confirm:not(.order-confirm--error) .order-confirm__text { animation: oc-rise 0.45s cubic-bezier(0.2, 0.8, 0.25, 1) both; }
+.order-confirm:not(.order-confirm--error) .order-confirm__title { animation-delay: 0.2s; }
+.order-confirm:not(.order-confirm--error) .order-confirm__text { animation-delay: 0.8s; }
+@keyframes oc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oc-card-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes oc-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .order-confirm-panel, .order-confirm-panel .order-confirm,
+  .order-confirm .order-confirm__title, .order-confirm .order-confirm__text, .order-confirm .order-confirm__btn, .oc-timer { animation: none !important; }
+}
+/* Grounding, arches, exhaust, settle, check ring. */
+.oc-shadow { fill: rgba(16, 40, 28, 0.1); }
+.oc-arch { fill: #24302a; }
+.oc-seam { stroke: #e2e9e5; stroke-width: 1.5; stroke-linecap: round; }
+.oc-puff { fill: #c9d3cd; opacity: 0; transform-box: fill-box; transform-origin: center; animation: oc-puff 0.35s ease-out 2; }
+.oc-puff--1 { animation-delay: 1.43s; } .oc-puff--2 { animation-delay: 1.55s; } .oc-puff--3 { animation-delay: 1.67s; }
+.oc-settle { transform-origin: 50% 100%; animation: oc-settle 0.32s ease-out 2.1s both; }
+.oc-ring {
+  position: absolute; right: -2px; top: -6px; width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid var(--ce-green); opacity: 0; pointer-events: none;
+  animation: oc-ring 0.42s ease-out 2.2s forwards;
+}
+@keyframes oc-hop { 40% { transform: translateY(-7px); } 70% { transform: translateY(0) scaleY(0.94); } 100% { transform: none; } }
+@keyframes oc-puff { from { opacity: 0.7; transform: scale(0.4); } to { opacity: 0; transform: translate(-16px, -7px) scale(1.5); } }
+@keyframes oc-settle { 0% { transform: none; } 35% { transform: translateY(1.6px) scaleY(0.985); } 70% { transform: translateY(-0.6px); } 100% { transform: none; } }
+@keyframes oc-ring { 0% { opacity: 0.55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .order-confirm__scene * { animation: none !important; }
+  .oc-ring, .oc-puff { display: none; }
+  .oc-slip-drop, .oc-parcel, .oc-speed { opacity: 0; }
+  .order-confirm__scene .order-confirm__check { opacity: 1; transform: none; }
+}
+
+/* Wills livery for the truck: white box and white cab with a dark outline,
+   tinted window, orange stripe and accents; dark slip header. */
+.oc-box { fill: #ffffff; stroke: #c9c9c6; }
+.oc-cab { fill: #ffffff; stroke: #c9c9c6; stroke-width: 1.5; }
+.oc-stripe { fill: #f58322; }
+.oc-window { fill: #3a4046; }
+.oc-handle { fill: #b9b9b6; }
+.oc-seam { stroke: #e3e3e0; }
+.oc-paper-head { fill: #14110e; }
+.oc-tire, .oc-arch { fill: #1d1c1a; }
+.oc-spoke { stroke: #1d1c1a; }
+.oc-road { stroke: #d6d4cf; }
+.oc-shadow { fill: rgba(20, 17, 14, 0.1); }
