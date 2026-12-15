@@ -21509,3 +21509,6 @@ html body .checkout-result .btn--primary:hover {
 @media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 7px !important; }
 }
+
+/* Brand chips on product cards: slightly tighter letter spacing. */
+html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing: 0.02em !important; }
