@@ -35,6 +35,7 @@ async function fetchAndWrite() {
     "WT-22": "Women’s Devon & Jones Classic V-Neck Knit Sweater",
     "WT-23": "Men’s Devon & Jones Classic V-Neck Knit Sweater",
     "WT-25": "Men’s Tremblant Knit Sweater",
+    "WT-55": "Men’s RUGGED FLEX Canvas Work Pant",
     "WT-47": "Women’s Tremblant Knit Sweater",
     "WT-3": "Women’s Under Armour Moisture-Wicking Textured Tech Polo",
     "WT-18": "Men’s Under Armour Moisture-Wicking Textured Tech Polo",

@@ -21565,3 +21565,9 @@ html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__dot--v
    never zoomed / cropped to fill the square. */
 html body:not(#cm):not(#wt) .product-carousel .product-carousel__slide,
 html body:not(#cm):not(#wt) .product-carousel__slide { object-fit: contain !important; object-position: center center !important; }
+
+/* Sidebar "All" row: more room above the label so the header's drop shadow
+   doesn't clip the top of it (desktop only). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 12px !important; }
+}

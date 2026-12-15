@@ -1490,7 +1490,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-55",
-    "name": "Men’s RUGGED FLEX – Relaxed  Fit Canvas Work Pant",
+    "name": "Men’s RUGGED FLEX Canvas Work Pant",
     "category": "Work Wear",
     "sizes": "28 - 46 waist",
     "badge": "",
