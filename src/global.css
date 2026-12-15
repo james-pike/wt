@@ -21552,3 +21552,11 @@ html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active 
 html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active svg,
 html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active svg * { color: #f58322 !important; stroke: #f58322 !important; }
 html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__dot--visible { background: #f58322 !important; }
+
+/* Sidebar: when another category is selected, the All row keeps a thin orange
+   strip along its top (under the header), matching the header's top bar. */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type:not(.active) {
+    box-shadow: inset 0 4px 0 #f58322 !important;
+  }
+}
