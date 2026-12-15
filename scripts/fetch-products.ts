@@ -297,7 +297,6 @@ async function fetchAndWrite() {
       "WT-54": "#3B4559", // Men's Active Vintage 1/4 Zip: Navy Heather
       "WT-12": "#333F48", // Women's Coal Harbour Soft Shell: Graphite
       "WT-13": "#00263E", // Men's Coal Harbour Soft Shell: Midnight Blue
-      "WT-20": "#676d76", // Women's Jasper Full Zip Fleece: Classic Navy/White
       "WT-51": "#1f2a44", // Women's Mercer Insulated Vest: Navy
       "WT-52": "#7f8684", // Men's Mercer Insulated Vest: Steel Grey
       "WT-1": "#1f2a44",  // Men's Easy Blend Twill Dress Shirt: Navy

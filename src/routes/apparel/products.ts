@@ -1430,7 +1430,7 @@ export const allProducts = [
       "#a7a7a7"
     ],
     "price": 87,
-    "img": "/skus/NE730W-classicnavywhite.png",
+    "img": "/skus/NE730W-blackgrey.png",
     "imgs": [
       "/skus/NE730W-blackgrey.png",
       "/skus/NE730W-classicnavywhite.png",
