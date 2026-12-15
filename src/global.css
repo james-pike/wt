@@ -21571,3 +21571,10 @@ html body:not(#cm):not(#wt) .product-carousel__slide { object-fit: contain !impo
 @media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 12px !important; }
 }
+
+/* Sidebar shade: same grey as the product page background (#ebeae7) instead of
+   the darker #e4e3e0, which left the category labels under 4.5:1 contrast
+   toward the bottom of the gradient (desktop only). */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters { background-color: #ebeae7 !important; }
+}
