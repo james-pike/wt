@@ -21528,3 +21528,27 @@ html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing:
     background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px) !important;
   }
 }
+
+/* My Cart: a grey header button (like Search / Log out), never solid orange.
+   With items in the cart it gains an orange accent: orange cart icon, an
+   orange dot, and a thin orange line along its bottom edge. */
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn:hover,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active:hover,
+html body:not(#cm):not(#wt) .cart-drawer__site-header .cart-btn,
+html body:not(#cm):not(#wt) .cart-drawer__site-header .cart-btn:hover {
+  background: #2a2623 !important; background-color: #2a2623 !important; background-image: none !important;
+  color: #e9e6e2 !important; border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn:hover,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active:hover { background: #35302c !important; background-color: #35302c !important; }
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__label,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__label-short { color: #e9e6e2 !important; }
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -3px 0 #f58322 !important;
+}
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active svg,
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn.cart-btn--active svg * { color: #f58322 !important; stroke: #f58322 !important; }
+html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__dot--visible { background: #f58322 !important; }
