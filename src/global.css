@@ -21560,3 +21560,8 @@ html body:not(#cm):not(#wt) .site-header.site-header .cart-btn .cart-btn__dot--v
     box-shadow: inset 0 4px 0 #f58322 !important;
   }
 }
+
+/* Product page photo: always show the whole image (as the catalog cards do),
+   never zoomed / cropped to fill the square. */
+html body:not(#cm):not(#wt) .product-carousel .product-carousel__slide,
+html body:not(#cm):not(#wt) .product-carousel__slide { object-fit: contain !important; object-position: center center !important; }

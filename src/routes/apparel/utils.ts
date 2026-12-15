@@ -198,7 +198,8 @@ export function detailBullets(details: string, name = ""): string[] {
     const target = into.find((g) => groups.has(g));
     if (!target) return;
     // Moved mid-bullet, an ordinary word loses its capital ("Tricot" → "tricot").
-    const item = /^[A-Z][a-z]/.test(items[0]) ? items[0].charAt(0).toLowerCase() + items[0].slice(1) : items[0];
+    // …unless it opens a proper name ("Fresh Foam midsole").
+    const item = /^[A-Z][a-z]/.test(items[0]) && !/^[A-Z][a-z]+ [A-Z]/.test(items[0]) ? items[0].charAt(0).toLowerCase() + items[0].slice(1) : items[0];
     if (from === "fabric" || DETAIL_GROUP_ORDER.indexOf(target) < DETAIL_GROUP_ORDER.indexOf(from)) groups.get(target)!.push(item);
     else groups.get(target)!.unshift(items[0]);
     groups.delete(from);
@@ -218,10 +219,27 @@ export function detailBullets(details: string, name = ""): string[] {
   for (const g of order) {
     const items = groups.get(g);
     if (!items) continue;
-    // Keep bullets readable: a long group is split into two even halves.
-    const long = items.length > 5 || items.join(", ").length > 150;
-    const parts = long && items.length > 3 ? [items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))] : [items];
+    // Keep bullets readable: at most two features (one comma) per bullet. A
+    // group of three or more is split into pairs; a short leftover feature
+    // joins the previous bullet only when that keeps the line short.
+    const parts: string[][] = [];
+    for (let k = 0; k < items.length; k += 2) parts.push(items.slice(k, k + 2));
+    const last = parts[parts.length - 1];
+    if (parts.length > 1 && last.length === 1) {
+      const before = parts[parts.length - 2];
+      if (last[0].length <= 14 && (before.join(", ").length + last[0].length) <= 48) { before.push(last[0]); parts.pop(); }
+    }
     for (const part of parts) bullets.push(capitalise(part.join(", ")));
+  }
+  // A short one-feature bullet ("Classic fit") pairs up with a neighbouring
+  // one-feature bullet rather than standing alone — never making a line of three.
+  for (let k = bullets.length - 1; k > 0; k--) {
+    const single = (s: string) => !s.includes(", ");
+    if (single(bullets[k]) && bullets[k].length <= 18 && single(bullets[k - 1])) {
+      const tail = /^[A-Z][a-z]/.test(bullets[k]) && !/^[A-Z][a-z]+ [A-Z]/.test(bullets[k]) ? bullets[k].charAt(0).toLowerCase() + bullets[k].slice(1) : bullets[k];
+      bullets[k - 1] += `, ${tail}`;
+      bullets.splice(k, 1);
+    }
   }
   if (codes.length) bullets.push(codes.join(" / "));
   return bullets;
