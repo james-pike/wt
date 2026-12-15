@@ -21512,3 +21512,10 @@ html body .checkout-result .btn--primary:hover {
 
 /* Brand chips on product cards: slightly tighter letter spacing. */
 html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing: 0.02em !important; }
+
+/* Desktop sidebar: tighter rows — less vertical space between categories. */
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { gap: 0 !important; row-gap: 0 !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-top: 5px !important; }
+}
