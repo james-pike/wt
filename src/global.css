@@ -21578,3 +21578,14 @@ html body:not(#cm):not(#wt) .product-carousel__slide { object-fit: contain !impo
 @media (min-width: 1025px) {
   html body:not(#cm):not(#wt) .home-catalog__filters { background-color: #ebeae7 !important; }
 }
+
+/* One grey for every light panel: the sidebar, the phone/tablet tab strip, the
+   catalog header and the login gate panels all use the page grey (#ebeae7)
+   instead of the darker #e4e3e0, and the panel sheen darkens less toward the
+   bottom, so muted labels keep at least 4.5:1 contrast everywhere. */
+:root {
+  --wills-steel-1: #ebeae7;
+  --wills-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.02));
+}
+html body .login-modal.login-modal--split,
+html body .login-overlay .login-modal.login-modal--split { background: #ebeae7 !important; }
