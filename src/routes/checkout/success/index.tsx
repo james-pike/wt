@@ -4,6 +4,7 @@
  * page just confirms to the customer and clears their cart.
  */
 import { component$, useVisibleTask$ } from "@builder.io/qwik";
+import { OrderTruck } from "../../../components/order-truck/order-truck";
 import { routeLoader$, Link } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { retrieveCheckoutSession } from "../../../lib/stripe";
@@ -48,9 +49,9 @@ export default component$(() => {
   return (
     <div class="checkout-result">
       <div class="checkout-result__card">
-        <div class="checkout-result__icon checkout-result__icon--ok">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
-        </div>
+        {/* Same order -> pack -> ship truck animation as the checkout's
+            success modal. */}
+        <OrderTruck />
         <h1 class="checkout-result__title">Thank you for your order!</h1>
         <p class="checkout-result__text">
           {session.value.orderNumber
