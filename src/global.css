@@ -21528,13 +21528,3 @@ html body:not(#cm):not(#wt) .product-card .product-card__brand { letter-spacing:
     background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px) !important;
   }
 }
-
-/* Header: a thin orange strip along the whole bottom edge, matching the top
-   bar (also drawn across the bottom of the black logo box). */
-@media (min-width: 1025px) {
-  html body:not(#cm):not(#wt) .site-header.site-header,
-  html body:not(#cm):not(#wt) .site-header.site-header::after {
-    background-image: linear-gradient(#f58322 0, #f58322 9px, #14110e 9px, #14110e calc(100% - 4px), #f58322 calc(100% - 4px)) !important;
-  }
-  html body:not(#cm):not(#wt) .site-header .site-header__logo { box-shadow: inset 0 -4px 0 #f58322 !important; }
-}
