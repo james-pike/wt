@@ -21501,3 +21501,6 @@ html body .checkout-result .btn--primary:hover {
   background: #f58322 !important; color: #ffffff !important; border: 1px solid #d96c12 !important;
   text-shadow: none !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18) !important;
 }
+@media (min-width: 1025px) {
+  html body:not(#cm):not(#wt) .home-catalog .home-catalog__filters { padding-top: 0 !important; }
+}
