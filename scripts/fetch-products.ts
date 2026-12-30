@@ -155,7 +155,7 @@ async function fetchAndWrite() {
     "WT-37": ["3-inch folding cuff", "1x1 rib knit", "stretchy with great shape retention"],
     "WT-48": ["3-end fleece", "crossover neckline", "silver metal drawstring grommets", "front pouch pocket", "device pocket",
       "raglan sleeves", "rib-knit cuffs and waistband"],
-    "WT-49": ["80/20 cotton/polyester (8.3 oz)", "cotton-jersey-lined three-panel hood with flat tonal drawstrings", "crossover neckline",
+    "WT-49": ["80/20 cotton/polyester (13.8 oz)", "cotton-jersey-lined three-panel hood with flat tonal drawstrings", "crossover neckline",
       "taped neck", "set-in sleeves", "front pouch pocket", "rib-knit cuffs and waistband", "embroidered Swoosh on left sleeve", "classic fit"],
     "WT-51": ["interior storm flap with chin guard", "zippered lower pockets", "contrast-bound hem and armholes", "hi-vis back-shoulder panel"],
     "WT-54": ["3-end fleece", "raglan sleeves", "rib-knit cuffs and collar and waistband", "YKK silver metal zipper", "classic fit"],

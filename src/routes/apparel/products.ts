@@ -36,7 +36,7 @@ export const allProducts = [
       "/skus/ATC3700L-white.png"
     ],
     "material": "",
-    "details": "100% polyester interlock (3.8 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, contoured fit, #ATC3700L",
+    "details": "100% polyester interlock (6.4 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, contoured fit, #ATC3700L",
     "garmentBrand": "ATC"
   },
   {
@@ -100,7 +100,7 @@ export const allProducts = [
       "/skus/ATC3700-white.png"
     ],
     "material": "",
-    "details": "100% polyester interlock (3.8 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, classic fit, #ATC3700",
+    "details": "100% polyester interlock (6.4 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, classic fit, #ATC3700",
     "garmentBrand": "ATC"
   },
   {
@@ -122,7 +122,7 @@ export const allProducts = [
       "/skus/L2018-charcoalheather.png"
     ],
     "material": "",
-    "details": "75/25 cotton/polyester fleece (9.4 oz), jersey-lined scuba hood, thumbhole cuffs, YKK full zip, classic fit, #L2018",
+    "details": "75/25 cotton/polyester fleece (15.7 oz), jersey-lined scuba hood, thumbhole cuffs, YKK full zip, classic fit, #L2018",
     "garmentBrand": "ATC"
   },
   {
@@ -170,7 +170,7 @@ export const allProducts = [
       "/skus/ATC1000L-white.png"
     ],
     "material": "",
-    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, taped neck and shoulders, side-seamed, contoured fit, #ATC1000L",
+    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, taped neck and shoulders, side-seamed, contoured fit, #ATC1000L",
     "garmentBrand": "ATC"
   },
   {
@@ -246,7 +246,7 @@ export const allProducts = [
       "/skus/ATC1015-white.png"
     ],
     "material": "",
-    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, rib collar and cuffs, OEKO-TEX Standard 100, classic fit, #ATC1015",
+    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, rib collar and cuffs, OEKO-TEX Standard 100, classic fit, #ATC1015",
     "garmentBrand": "ATC"
   },
   {
@@ -382,7 +382,7 @@ export const allProducts = [
       "/skus/no-photo.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (8.3 oz), half-zip collar, side pockets, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6718",
+    "details": "80/20 cotton/polyester fleece (13.8 oz), half-zip collar, side pockets, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6718",
     "garmentBrand": "Nike"
   },
   {
@@ -404,7 +404,7 @@ export const allProducts = [
       "/skus/no-photo.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (8.3 oz), half-zip collar, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6720",
+    "details": "80/20 cotton/polyester fleece (13.8 oz), half-zip collar, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6720",
     "garmentBrand": "Nike"
   },
   {
@@ -665,7 +665,7 @@ export const allProducts = [
       "/skus/WT-46.png"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (9.4 oz), jersey-lined scuba hood, thumbhole cuffs, classic fit, #L2045",
+    "details": "60/40 cotton/polyester fleece (15.7 oz), jersey-lined scuba hood, thumbhole cuffs, classic fit, #L2045",
     "garmentBrand": "ATC"
   },
   {
@@ -713,7 +713,7 @@ export const allProducts = [
       "/skus/WT-48.png"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (9.4 oz), jersey-lined hood, front pouch pocket, device pocket, raglan sleeves, classic fit, #F2045",
+    "details": "60/40 cotton/polyester fleece (15.7 oz), jersey-lined hood, front pouch pocket, device pocket, raglan sleeves, classic fit, #F2045",
     "garmentBrand": "ATC"
   },
   {
@@ -795,7 +795,7 @@ export const allProducts = [
       "/skus/WT-41.png"
     ],
     "material": "",
-    "details": "100% Dri-FIT polyester (5.3 oz), moisture-wicking, breathable, rib-knit collar, three-button placket, #203690",
+    "details": "100% Dri-FIT polyester (8.8 oz), moisture-wicking, breathable, rib-knit collar, three-button placket, #203690",
     "garmentBrand": "Nike"
   },
   {
@@ -843,7 +843,7 @@ export const allProducts = [
       "/skus/ATC1000-white.png"
     ],
     "material": "",
-    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, taped neck and shoulders, classic fit, #ATC1000",
+    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, taped neck and shoulders, classic fit, #ATC1000",
     "garmentBrand": "ATC"
   },
   {
@@ -1109,7 +1109,7 @@ export const allProducts = [
       "/skus/WT-49.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (8.3 oz), jersey-lined three-panel hood, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #DR1499",
+    "details": "80/20 cotton/polyester fleece (13.8 oz), jersey-lined three-panel hood, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #DR1499",
     "garmentBrand": "Nike"
   },
   {
@@ -1263,7 +1263,7 @@ export const allProducts = [
       "/skus/F2042-navyheather.jpg"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (9.4 oz), quarter zip with YKK metal zipper, raglan sleeves, rib-knit collar cuffs and waistband, classic fit, #F2042",
+    "details": "60/40 cotton/polyester fleece (15.7 oz), quarter zip with YKK metal zipper, raglan sleeves, rib-knit collar cuffs and waistband, classic fit, #F2042",
     "garmentBrand": "ATC"
   },
   {
@@ -1365,7 +1365,7 @@ export const allProducts = [
       "/skus/L7603-pearlgreyheather.png"
     ],
     "material": "",
-    "details": "stretch polyester bonded to micro-fleece (8.1 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #L7603",
+    "details": "stretch polyester bonded to micro-fleece (13.5 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #L7603",
     "garmentBrand": "Coal Harbour"
   },
   {
@@ -1395,7 +1395,7 @@ export const allProducts = [
       "/skus/j7603-pearlgreyheather.png"
     ],
     "material": "",
-    "details": "stretch polyester bonded to micro-fleece (8.1 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #J7603",
+    "details": "stretch polyester bonded to micro-fleece (13.5 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #J7603",
     "garmentBrand": "Coal Harbour"
   },
   {
@@ -1498,9 +1498,9 @@ export const allProducts = [
       "#1a1a18"
     ],
     "price": 80,
-    "img": "/skus/WT-55.png",
+    "img": "/skus/102291-black.png",
     "imgs": [
-      "/skus/WT-55.png"
+      "/skus/102291-black.png"
     ],
     "material": "",
     "details": "98/2 cotton/spandex canvas (8.5 oz), Rugged Flex stretch, relaxed hip and thigh, straight leg, cell-phone pocket, #102291",
@@ -1567,23 +1567,6 @@ export const allProducts = [
     "material": "",
     "details": "100% polyester shell and lining, faux-down fill, water-resistant with DWR finish, storm flap with chin guard, hi-vis back-shoulder panel, #19542",
     "garmentBrand": "Trimark"
-  },
-  {
-    "sku": "WT-59",
-    "name": "Sherpa-Lined Cotton Canvas Vest",
-    "category": "Work Wear",
-    "sizes": "S - 4XL",
-    "badge": "",
-    "colors": [],
-    "price": 98,
-    "img": "/skus/WT-59.png",
-    "imgs": [
-      "/skus/WT-59.png"
-    ],
-    "material": "",
-    "details": "100% cotton canvas (9.7 oz), water-repellent finish, polyester sherpa lining, kangaroo and interior chest pockets, 4\" hi-vis band with 2\" reflective tape, meets CSA, #L01295-BLA-S",
-    "hiVis": true,
-    "garmentBrand": "Canada Sportswear"
   },
   {
     "sku": "WT-60",
@@ -1653,7 +1636,7 @@ export const allProducts = [
       "/skus/WT-63.png"
     ],
     "material": "",
-    "details": "50/50 cotton/recycled polyester jersey (4.7 oz), soft peached hand, contrast inner collar, side-seam splits, #S05750",
+    "details": "50/50 cotton/recycled polyester jersey (8 oz), soft peached hand, contrast inner collar, side-seam splits, #S05750",
     "hiVis": true,
     "garmentBrand": "Other"
   },
@@ -2110,7 +2093,7 @@ export const allProducts = [
       "/skus/WT-85.png"
     ],
     "material": "",
-    "details": "100% cotton jersey (5.3 oz), chest pocket, 2\" reflective on 4\" fluorescent stripe, rib neckline with spandex, meets CSA standards, #S05990",
+    "details": "100% cotton jersey (9 oz), chest pocket, 2\" reflective on 4\" fluorescent stripe, rib neckline with spandex, meets CSA standards, #S05990",
     "hiVis": true,
     "garmentBrand": "Canada Sportswear"
   },
@@ -2129,7 +2112,7 @@ export const allProducts = [
       "/skus/WT-86.png"
     ],
     "material": "",
-    "details": "100% cotton (5.5 oz), hi-vis striping, compacted yarns reduce shrinkage, taped neck and shoulders, contoured fit, #ATC1000L",
+    "details": "100% cotton (9.1 oz), hi-vis striping, compacted yarns reduce shrinkage, taped neck and shoulders, contoured fit, #ATC1000L",
     "hiVis": true,
     "garmentBrand": "ATC"
   },

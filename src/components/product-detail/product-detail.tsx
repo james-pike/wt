@@ -960,21 +960,38 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
             {PANT_SIZES[p.sku] && (<>
               <div class="product-modal__field">
                 <label class="product-modal__label">{t(PANT_SIZES[p.sku].womens ? "modal.size" : "product.waist", locale.value)}</label>
-                <div class="product-modal__options">
-                  {pantWaists(p.sku).map((w) => (
-                    <button
-                      key={w}
-                      class={`product-modal__option ${selectedWaist.value === w ? "active" : ""}`}
-                      aria-pressed={selectedWaist.value === w}
-                      onClick$={() => {
-                        selectedWaist.value = w;
-                        if (!pantFits(p.sku, w, selectedLength.value)) selectedLength.value = "";
-                      }}
-                    >
-                      {w}
-                    </button>
-                  ))}
-                </div>
+                {PANT_SIZES[p.sku].womens ? (
+                  <div class="product-modal__options">
+                    {pantWaists(p.sku).map((w) => (
+                      <button
+                        key={w}
+                        class={`product-modal__option ${selectedWaist.value === w ? "active" : ""}`}
+                        aria-pressed={selectedWaist.value === w}
+                        onClick$={() => {
+                          selectedWaist.value = w;
+                          if (!pantFits(p.sku, w, selectedLength.value)) selectedLength.value = "";
+                        }}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <select
+                    class="product-modal__select product-modal__select--waist"
+                    aria-label={t("product.waist", locale.value)}
+                    value={selectedWaist.value}
+                    onChange$={(_, el) => {
+                      selectedWaist.value = el.value;
+                      if (!pantFits(p.sku, el.value, selectedLength.value)) selectedLength.value = "";
+                    }}
+                  >
+                    <option value="" disabled selected={!selectedWaist.value}>{t("product.select", locale.value)}</option>
+                    {pantWaists(p.sku).map((w) => (
+                      <option key={w} value={w} selected={selectedWaist.value === w}>{w}</option>
+                    ))}
+                  </select>
+                )}
               </div>
               <div class="product-modal__field">
                 <label class="product-modal__label">{t("product.inseam", locale.value)}</label>

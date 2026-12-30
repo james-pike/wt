@@ -21631,3 +21631,9 @@ html body .product-card .product-card__pricechip {
   /* A long brand name stops short of the price on very narrow phones. */
   html body .product-card .product-card__brand { max-width: calc(100% - 44px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Waist dropdown on the work pants: the size buttons' look, a little wider. */
+html body .product-modal__select.product-modal__select--waist {
+  display: block; min-width: 120px; min-height: 36px;
+  padding: 8px 32px 8px 12px; font-size: 0.85rem;
+}
