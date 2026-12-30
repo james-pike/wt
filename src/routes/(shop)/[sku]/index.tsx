@@ -4,17 +4,17 @@ import type { DocumentHead } from "@builder.io/qwik-city";
 import { allProducts } from "../../apparel/products";
 import { ProductDetailPanel } from "../../../components/product-detail/product-detail";
 import { isSkuInLineup } from "../../../components/product-catalog/product-catalog";
-import { getLoginType } from "../../layout";
+import { getLoginType } from "../../../lib/session";
 
 // Guards the /<sku>/ route. Unknown slugs (including the retired "/apparel"
 // path) redirect to the catalog. Every login is scoped to its own lineup: a
 // session may only open a SKU that its catalogue actually lists (e.g. Service
 // can't open an FR / Electrical-only SKU, and Electrical can't open a
 // Service SKU). Enforced server-side so it can't be bypassed by editing the URL.
-export const useProductGuard = routeLoader$((ev) => {
+export const useProductGuard = routeLoader$(async (ev) => {
   const product = allProducts.find((p) => p.sku === ev.params.sku);
   if (!product) throw ev.redirect(302, "/");
-  const lt = getLoginType(ev.cookie);
+  const lt = await getLoginType(ev.cookie, ev.env);
   const allowed = isSkuInLineup(lt, product as { sku: string; category: string; portals?: string[] });
   if (!allowed) ev.status(404);
   return { allowed };

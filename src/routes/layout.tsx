@@ -26,8 +26,8 @@ import type { OrderEmailData, PaymentMethod } from "../lib/orders";
 import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
 import { giftCheckout, poAllowed } from "../lib/checkout-rules";
 import { createCheckoutSession } from "../lib/stripe";
+import { appPassword, endSession, getLoginType, startSession, type LoginType } from "../lib/session";
 
-const AUTH_COOKIE = "ce_auth"; // v2: orders persist to db
 const LOCALE_COOKIE = "ce_locale";
 
 // The home hero has been removed — "/" is now the catalog itself, so the header
@@ -81,23 +81,10 @@ export const useLocaleLoader = routeLoader$(({ cookie }) => {
 });
 
 // Wills has ONE login: the main catalog ("clothing"), password only
-// (APP_PASSWORD). The old Tech and Safety portals are gone — a browser still
-// holding one of their cookies is simply logged out.
-export type LoginType = "clothing" | null;
+// (APP_PASSWORD). The signed login cookie lives in lib/session.ts.
 
-export function getLoginType(cookie: Cookie): LoginType {
-  const val = cookie.get(AUTH_COOKIE)?.value;
-  if (val === "clothing") return val;
-  if (val === "authenticated") return "clothing"; // backward compat
-  return null;
-}
-
-function isAuthenticated(cookie: Cookie): boolean {
-  return getLoginType(cookie) !== null;
-}
-
-export const useAuthCheck = routeLoader$(({ cookie }) => {
-  const loginType = getLoginType(cookie);
+export const useAuthCheck = routeLoader$(async ({ cookie, env }) => {
+  const loginType = await getLoginType(cookie, env);
   return { loggedIn: loginType !== null, loginType: loginType || "clothing" };
 });
 
@@ -113,9 +100,9 @@ function timingSafeEq(a: string, b: string): boolean {
 }
 
 export const useLogin = routeAction$(
-  ({ password }, { cookie, fail, env }) => {
+  async ({ password }, { cookie, fail, env }) => {
     const accounts: { type: Exclude<LoginType, null>; pass: string | undefined }[] = [
-      { type: "clothing", pass: env.get("APP_PASSWORD") || env.get("VITE_APP_PASSWORD") },
+      { type: "clothing", pass: appPassword(env) },
     ];
     if (!accounts.some((a) => a.pass)) {
       return fail(500, { message: "Login not configured" });
@@ -124,13 +111,7 @@ export const useLogin = routeAction$(
     if (!match) {
       return fail(401, { message: "Invalid password" });
     }
-    cookie.set(AUTH_COOKIE, match.type, {
-      path: "/",
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 60 * 60 * 24 * 3,
-    });
+    if (!(await startSession(cookie, env, match.type))) return fail(500, { message: "Login not configured" });
     return { success: true };
   },
   zod$({
@@ -139,7 +120,7 @@ export const useLogin = routeAction$(
 );
 
 export const useLogout = routeAction$(async (_, { cookie }) => {
-  cookie.delete(AUTH_COOKIE, { path: "/" });
+  endSession(cookie);
   return { success: true };
 });
 
@@ -148,6 +129,8 @@ export const useLogout = routeAction$(async (_, { cookie }) => {
 // server$ RPC (not a routeAction$), so checking a code never navigates.
 export const checkGiftCardBalance = server$(async function (code: string) {
   const env = this.env;
+  // Balances and names are for signed-in shoppers only.
+  if (!(await getLoginType(this.cookie, env))) return { valid: false, balance: 0, error: "not_signed_in" as const };
   const tursoUrl = env.get("TURSO_URL") || env.get("VITE_TURSO_URL");
   const tursoToken = env.get("TURSO_AUTH_TOKEN") || env.get("VITE_TURSO_AUTH_TOKEN");
   if (!tursoUrl || !tursoToken) return { valid: false, balance: 0, error: "not_configured" as const };
@@ -159,10 +142,10 @@ export const checkGiftCardBalance = server$(async function (code: string) {
 
 export const useSubmitOrder = routeAction$(
   async (data, { fail, env, cookie, url }) => {
-    if (!isAuthenticated(cookie)) {
+    const lt = await getLoginType(cookie, env);
+    if (!lt) {
       return fail(401, { message: "Not authenticated" });
     }
-    const lt = getLoginType(cookie);
     const vendor = "wills";
     // Read from non-prefixed names first, fall back to VITE_* for backward compat.
     // Both are safe at runtime — env.get() reads server env, never bundles.
