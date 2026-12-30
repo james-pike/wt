@@ -52,7 +52,7 @@ async function fetchAndWrite() {
     "WT-65": "Anti-Pill Fleece Safety Hoodie",
     "WT-70": "Handyman® 7-in-1 Convertible Jacket",
     "WT-72": "Insulated Quilted Safety Vest",
-    "WT-83": "Insulated Safety Driver’s Jacket",
+    "WT-83": "Hi-Vis Safety Driver’s Jacket",
     "WT-85": "Optimum Cotton Safety T-Shirt",
     "WT-86": "Ladies Everyday Cotton Hi-Vis T-Shirt",
     // No "Hat –" prefix on the toques.
@@ -96,7 +96,7 @@ async function fetchAndWrite() {
     "WT-72": { name: "Insulated Quilted Vest" },
     "WT-73": { name: "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt" },
     "WT-74": { name: "Ultra Cotton Pocket T-Shirt" },
-    "WT-83": { name: "Safety Driver’s Jacket" },
+    "WT-83": { name: "Hi-Vis Safety Driver’s Jacket" },
     "WT-84": { name: "Paramount Cotton Longsleeve Tee" },
     "WT-85": { name: "Optimum Cotton T-Shirt" },
     "WT-86": { name: "Ladies Everyday Cotton T-Shirt" },

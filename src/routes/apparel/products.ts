@@ -2059,9 +2059,9 @@ export const allProducts = [
   },
   {
     "sku": "WT-83",
-    "name": "Insulated Safety Driver’s Jacket",
+    "name": "Hi-Vis Safety Driver’s Jacket",
     "category": "Safety Jackets",
-    "sizes": "S - 4XL",
+    "sizes": "S - 5XL",
     "badge": "",
     "colors": [
       "#1a1a18"
@@ -2072,7 +2072,7 @@ export const allProducts = [
       "/skus/WT-83.png"
     ],
     "material": "",
-    "details": "polyester ripstop shell, windproof and tear-resistant, water-resistant to 5000 mm, 5.9 oz insulation, waist length for driving, quick-release snap-off hood, #SJ50",
+    "details": "polyester ripstop shell, windproof and tear-resistant, water-resistant to 5000 mm, fully seam-sealed, 5.9 oz polyester insulation, waist length for driving, two front welt pockets, quick-release snap-off hood with drawstring, #024-EN610RBK",
     "hiVis": true,
     "garmentBrand": "Other"
   },

@@ -31,7 +31,7 @@ const PDP_BRAND_LOGOS: Record<string, { src: string; slug: string; withName: boo
 };
 import { ProductImage } from "../product-image/product-image";
 import { LogoSlide } from "../logo-overlay/logo-slide";
-import { getLogoConfig, logoAsset, type LogoPosition, type LogoStyle, type LogoBox } from "../../data/logo-placements";
+import { getLogoConfig, hasLogoSpots, LOGO_SPOTS, logoAsset, type LogoSpot, type LogoPosition, type LogoStyle, type LogoBox } from "../../data/logo-placements";
 import { MOQ_BY_SKU } from "../../moq";
 import { CLOTHING_CATEGORIES } from "../../lib/categories";
 
@@ -231,6 +231,8 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   // position + style drive a CSS overlay instead of loading a new image.
   const selectedLogoPos = useSignal<LogoPosition | "">("");
   const selectedLogoStyle = useSignal<LogoStyle>("tone");
+  // Chest or sleeve, on every other product with sleeves (hasLogoSpots).
+  const logoSpot = useSignal<LogoSpot>("Chest");
   const added = useSignal(false);
   const addedInfo = useSignal("");
   const imgFullscreen = useSignal(false);
@@ -437,16 +439,17 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
       const logoActiveCart = !!(lcfg && selectedLogoPos.value);
       const logoPosLabel = logoActiveCart
         ? lcfg!.positions.find((o) => o.id === selectedLogoPos.value)?.label ?? ""
-        : "";
+        : hasLogoSpots(p) ? logoSpot.value : "";
       const logoStyleLabel = selectedLogoStyle.value === "tone" ? "Tone on tone" : "Standard";
       const existing = items.find(
         (i: any) => i.name === p.name && i.size === sizeVal && i.color === selectedColor.value
-          && (!logoActiveCart || (i.logoPosition === logoPosLabel && i.logoStyle === logoStyleLabel))
+          // Lines added before the chest/sleeve choice existed have no position: chest.
+          && (logoActiveCart ? i.logoPosition === logoPosLabel && i.logoStyle === logoStyleLabel : !logoPosLabel || (i.logoPosition || "Chest") === logoPosLabel)
       );
       if (existing) {
         existing.quantity += selectedQty.value;
       } else {
-        const codeMatch = p.details?.match(/#[A-Za-z0-9]+/);
+        const codeMatch = p.details?.match(/#[A-Za-z0-9][A-Za-z0-9-]*/);
         let colorVal = selectedColor.value;
         if (!colorVal && (!p.colors || p.colors.length === 0)) {
           const nm = p.name.match(/\s-\s([A-Za-z ]+)$/);
@@ -486,10 +489,8 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
         if (getVariantMap(p)) {
           item.variant = selectedVariant.value;
         }
-        if (logoActiveCart) {
-          item.logoPosition = logoPosLabel;
-          item.logoStyle = logoStyleLabel;
-        }
+        if (logoPosLabel) item.logoPosition = logoPosLabel;
+        if (logoActiveCart) item.logoStyle = logoStyleLabel;
         items.push(item);
       }
       localStorage.setItem(`ce_cart_wt_${loginType.value || "clothing"}`, JSON.stringify(items));
@@ -509,6 +510,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     selectedWaist.value = "";
     selectedLength.value = "";
     selectedVariant.value = "";
+    logoSpot.value = "Chest";
     selectedSize.value = "";
     selectedColor.value = "";
     const p0 = product.value;
@@ -980,6 +982,23 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                       <option key={l} value={l}>{l}</option>
                     ))}
                   </select>
+                </div>
+              </div>
+            )}
+            {!logoDef && hasLogoSpots(p) && (
+              <div class="product-modal__field">
+                <label class="product-modal__label">{t("modal.logoposition", locale.value)}</label>
+                <div class="product-modal__options">
+                  {LOGO_SPOTS.map((s) => (
+                    <button
+                      key={s}
+                      class={`product-modal__option ${logoSpot.value === s ? "active" : ""}`}
+                      aria-pressed={logoSpot.value === s}
+                      onClick$={() => (logoSpot.value = s)}
+                    >
+                      {t(`logo.${s}`, locale.value)}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}

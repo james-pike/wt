@@ -20625,15 +20625,19 @@ html:has(.site-header) body .product-card .product-card__name { font-weight: 650
 
 /* ====================================================================
    Desktop sidebar: tighter vertical spacing so the brand list never needs
-   the scrollbar. Base = a little tighter than before; --d1 … --d3 are set
+   the scrollbar. Base = a little tighter than before; --d0 … --d3 are set
    by the catalog only when the window is too short (each adds to the
    last); --2col (last resort) puts the brands in two columns.
    ==================================================================== */
 @media (min-width: 1000px) {
   html body .home-catalog__filters .home-catalog__catnav-item { min-height: 0 !important; padding-top: 6px !important; padding-bottom: 6px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
   html body .home-catalog__filters .home-catalog__filter-group { padding-top: 7px !important; padding-bottom: 6px !important; margin-top: 0 !important; }
-  html body .home-catalog__filters .home-catalog__filter-title { margin-bottom: 3px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-  html body .home-catalog__filters .home-catalog__filter-opt { min-height: 0 !important; padding-top: 2px !important; padding-bottom: 2px !important; margin: 0 !important; line-height: 1.25 !important; }
+  html body .home-catalog__filters .home-catalog__filter-title { margin-bottom: 4px !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.15 !important; }
+  html body .home-catalog__filters .home-catalog__filter-opt { min-height: 0 !important; padding-top: 3px !important; padding-bottom: 3px !important; margin: 0 !important; line-height: 1.25 !important; }
+
+  html body .home-catalog__filters.home-catalog__filters--d0 { padding-bottom: 4px !important; }
+  html body .home-catalog__filters--d0 .home-catalog__filter-opt { padding-top: 2px !important; padding-bottom: 2px !important; }
+  html body .home-catalog__filters--d0 .home-catalog__filter-group { padding-top: 5px !important; padding-bottom: 4px !important; }
 
   html body .home-catalog__filters--d1 .home-catalog__catnav-item { padding-top: 4px !important; padding-bottom: 4px !important; }
   html body .home-catalog__filters--d1 .home-catalog__filter-opt { padding-top: 1px !important; padding-bottom: 1px !important; }
@@ -21608,7 +21612,22 @@ html body .login-overlay .login-modal.login-modal--split { background: #ebeae7 !
 
 /* Sidebar categories: a little more vertical room between rows (desktop). */
 @media (min-width: 1025px) {
-  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { gap: 3px !important; row-gap: 3px !important; }
-  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:not(:first-of-type) { padding-top: 4px !important; padding-bottom: 4px !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters:not(.home-catalog__filters--d2) .home-catalog__catnav > .home-catalog__catnav-item { font-size: 1.075rem !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav { gap: 5px !important; row-gap: 5px !important; }
+  html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:not(:first-of-type) { padding-top: 4.5px !important; padding-bottom: 4.5px !important; }
   html body:not(#cm):not(#wt) .home-catalog__filters .home-catalog__catnav > .home-catalog__catnav-item:first-of-type { padding-bottom: 4px !important; }
+}
+
+/* Product cards: price as a tab in the photo's bottom-right corner, matching the
+   brand tab on the left (as on the Safety House cards). */
+html body .product-card .product-card__pricechip {
+  position: absolute; right: 0; bottom: 0; z-index: 2; pointer-events: none;
+  padding: 4px 8px 3px 9px; border-radius: 2px 0 0 0;
+  background: #f2f2f2; color: #f58322;
+  font-size: 0.875rem; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  html body .product-card .product-card__pricechip { font-size: 0.8rem; padding: 3px 7px 2px 8px; }
+  /* A long brand name stops short of the price on very narrow phones. */
+  html body .product-card .product-card__brand { max-width: calc(100% - 44px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }

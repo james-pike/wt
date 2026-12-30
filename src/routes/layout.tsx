@@ -1863,7 +1863,7 @@ export default component$(() => {
                     </thead>
                     <tbody>
                       {cart.items.map((item, i) => (
-                        <tr key={`${item.name}-${item.size}-${item.color}-${item.quantity}`}>
+                        <tr key={`${item.name}-${item.size}-${item.color}-${(item as any).logoPosition || ""}-${item.quantity}`}>
                           <td class="cart-table__product">
                             <div class="cart-table__product-row">
                             <img src={item.img} alt={item.name} width="40" height="30" class="cart-table__img" />
@@ -1873,7 +1873,7 @@ export default component$(() => {
                               {item.color && item.color.startsWith("#") && <span class="cart-table__swatch" style={{ background: item.color }} aria-hidden="true" />}
                               <span>{item.color ? `${item.color.startsWith("#") ? colorName(item.color, locale.value) : item.color} / ` : ""}{item.size}</span>
                               {(item as any).logoPosition && (
-                                <span class="cart-table__logo-meta">(Logo: {(item as any).logoPosition}{(item as any).logoStyle ? ` · ${(item as any).logoStyle}` : ""})</span>
+                                <span class="cart-table__logo-meta">(Logo: {t(`logo.${(item as any).logoPosition}` as any, locale.value)}{(item as any).logoStyle ? ` · ${(item as any).logoStyle}` : ""})</span>
                               )}
                             </div>
                             </div>

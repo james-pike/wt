@@ -505,14 +505,14 @@ export default component$(() => {
                 <Collapsible.Content>
                   <div class="cart-drawer__summary-list">
                     {cart.items.map((item, i) => (
-                      <div key={`${item.name}-${item.size}-${item.color}`} class="cart-drawer__summary-item cart-line">
+                      <div key={`${item.name}-${item.size}-${item.color}-${(item as any).logoPosition || ""}`} class="cart-drawer__summary-item cart-line">
                         <Link href={(item as any).sku ? `/${(item as any).sku}/` : "/"} class="cart-line__img"><img src={(item as any).img} alt="" width="56" height="56" /></Link>
                         <div class="cart-line__main">
                           <Link href={(item as any).sku ? `/${(item as any).sku}/` : "/"} class="cart-line__name">{stripColorSuffix(item.name)}</Link>
                           <div class="cart-line__meta">
                             {item.color && item.color.startsWith("#") && <span class="cart-drawer__summary-swatch" style={{ background: item.color }} aria-hidden="true" />}
                             {[item.color ? (item.color.startsWith("#") ? colorName(item.color, locale.value) : item.color) : "", item.size || ""].filter(Boolean).join(" / ")}
-                            {(item as any).logoPosition ? <span class="cart-drawer__summary-logo">&nbsp;· Logo: {(item as any).logoPosition}{(item as any).logoStyle ? ` (${(item as any).logoStyle})` : ""}</span> : null}
+                            {(item as any).logoPosition ? <span class="cart-drawer__summary-logo">&nbsp;· Logo: {t(`logo.${(item as any).logoPosition}` as any, locale.value)}{(item as any).logoStyle ? ` (${(item as any).logoStyle})` : ""}</span> : null}
                           </div>
                         </div>
                         <div class="cart-table__qty-controls cart-line__qty">

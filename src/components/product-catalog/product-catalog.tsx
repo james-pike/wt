@@ -209,7 +209,7 @@ const BRAND_BY_SKU: Record<string, string> = {
   "WT-63": "Canada Sportswear", // S05750 Fairway Cotton/Poly Jersey Polo
   "WT-71": "Tough Duck",        // S494 Fleece Unlined Safety Hoodie
   "WT-72": "Tough Duck",        // SV05 Quilted Safety Vest
-  "WT-83": "Tough Duck",        // SJ50 safety jacket
+  "WT-83": "Forcefield",        // 024-EN610RBK safety jacket
 };
 // Shorter titles shown on the GALLERY CARD only (the PDP keeps the full name).
 // The shortest Wills names get the fuller wording the sister stores use for the
@@ -359,16 +359,6 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
     const card = nameRef.value?.closest(".product-card") as HTMLElement | null;
     if (!card) return;
     const fitRow = () => {
-      // The price's width, for the title's first-line gap (CSS: the title spans
-      // the card so its second line can run under the price).
-      const pg = card.querySelector(".product-card__price-group") as HTMLElement | null;
-      if (pg) {
-        const pw = `${pg.getBoundingClientRect().width}px`;
-        if (card.style.getPropertyValue("--pw") !== pw) {
-          card.style.setProperty("--pw", pw);
-          window.dispatchEvent(new CustomEvent("card-pw"));
-        }
-      }
       const row = card.querySelector(".product-card__color-size-row") as HTMLElement | null;
       if (!row) return;
       const parts = [...row.querySelectorAll(".product-card__sizes, .product-card__gender")] as HTMLElement[];
@@ -425,19 +415,10 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
     const el = nameRef.value;
     if (!el) return;
     const card = el.closest(".product-card") as HTMLElement | null;
-    // The price's width sets the gap beside the title's first line (--pw). Set it
-    // BEFORE measuring, so the first fit is already the final one.
-    const setPw = () => {
-      const pg = card?.querySelector(".product-card__price-group") as HTMLElement | null;
-      if (!card || !pg) return "";
-      const pw = `${pg.getBoundingClientRect().width}px`;
-      if (card.style.getPropertyValue("--pw") !== pw) card.style.setProperty("--pw", pw);
-      return pw;
-    };
-    const keyFor = (pw: string) => {
+    const keyFor = () => {
       const w = card ? Math.round(card.getBoundingClientRect().width * 2) / 2 : 0;
       const mode = window.innerWidth <= 400 ? "n" : window.innerWidth <= 600 ? "m" : window.innerWidth <= 999 ? "t" : "d";
-      return `${sku}|${w}|${pw}|${mode}`;
+      return `${sku}|${w}|${mode}`;
     };
     const snapshot = (): TitleFit => ({
       fs: el.style.fontSize, ls: el.style.letterSpacing, ws: el.style.whiteSpace, ov: el.style.overflow,
@@ -453,9 +434,8 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
       el.dataset.fitted = "1";
     };
     const fitCached = () => {
-      const pw = setPw();
       const fontsReady = (document as any).fonts?.status === "loaded";
-      const key = keyFor(pw);
+      const key = keyFor();
       const hit = fontsReady ? TITLE_FIT_CACHE.get(key) : undefined;
       if (hit) { apply(hit); TITLE_PRE.set(preKey(sku), hit); return; }
       fit();
@@ -563,12 +543,9 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
     run();
     if ((document as any).fonts?.ready) (document as any).fonts.ready.then(run);
     window.addEventListener("resize", run);
-    // Re-fit once the card has set the price-width gap on the title's first
-    // line (--pw), which can push a long title onto a third line.
-    window.addEventListener("card-pw", run);
     const t1 = setTimeout(run, 500);
     const t2 = setTimeout(run, 1600);
-    cleanup(() => { window.removeEventListener("resize", run); window.removeEventListener("card-pw", run); clearTimeout(t1); clearTimeout(t2); });
+    cleanup(() => { window.removeEventListener("resize", run); clearTimeout(t1); clearTimeout(t2); });
   }, { strategy: "document-ready" }); // size every card on mount, not when scrolled into view
 
   // Effective hidden-colour set for THIS product — empty when the SKU is exempt
@@ -632,6 +609,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
     >
       <div class="product-card__image">
         {cardBrand && <span class="product-card__brand">{cardBrand}</span>}
+        {!isTech && <span class="product-card__pricechip">${(Number(item.price) || 0).toFixed(2).replace(/\.00$/, "")}</span>}
         {cardLogoColor.value ? (() => {
           // Logo product: show the STATIC pre-baked card image (front with the
           // default chest logo already composited — scripts/bake-card-logos.ts),
@@ -694,21 +672,6 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
               })()}
             </span>
             <span class="product-card__name-code">{(item.name.match(/#\S+/) || [''])[0]}</span>
-          </div>
-          <div class="product-card__price-group">
-            {!isTech && (() => {
-              const p = Number(item.price) || 0;
-              const dollars = Math.floor(p);
-              const cents = Math.round((p - dollars) * 100).toString().padStart(2, "0");
-              return (
-                <div class="product-card__price">
-                  ${dollars}
-                  {cents !== "00" && (
-                    <span class="product-card__price-cents">.{cents}</span>
-                  )}
-                </div>
-              );
-            })()}
           </div>
         </div>
         {item.name === "New Hire Kit" ? (
@@ -1189,12 +1152,12 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
   // category makes them stale (ignored) without needing a reset hook.
   // Desktop sidebar: never scroll for the brand list. The rows start at a
   // comfortable (already tightened) spacing; when the window is too short for
-  // the whole sidebar, step through tighter densities (--d1 … --d3) and, last,
+  // the whole sidebar, step through tighter densities (--d0 … --d3) and, last,
   // put the brands in two columns (--2col). Re-fits on resize and whenever the
   // list changes (category switch, filters).
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(({ cleanup }) => {
-    const LEVELS = ["home-catalog__filters--d1", "home-catalog__filters--d2", "home-catalog__filters--d3", "home-catalog__filters--2col"];
+    const LEVELS = ["home-catalog__filters--d0", "home-catalog__filters--d1", "home-catalog__filters--d2", "home-catalog__filters--d3", "home-catalog__filters--2col"];
     let raf = 0;
     // Synchronous: called from the MutationObserver (which runs before the
     // browser paints), so a longer list — e.g. switching to "All", with the
@@ -1502,7 +1465,7 @@ export const ProductCatalog = component$<{ class?: string }>(({ "class": cls }) 
         {/* Same density fit as the visible task above, run inline as the page is
             parsed so the sidebar is already at its final spacing on first
             paint (the task only runs after hydration, which made rows jump). */}
-        <script dangerouslySetInnerHTML={`(function(){var el=document.querySelector(".home-catalog__filters");if(!el||window.innerWidth<1000)return;var L=["home-catalog__filters--d1","home-catalog__filters--d2","home-catalog__filters--d3","home-catalog__filters--2col"];for(var i=0;i<L.length;i++){if(el.scrollHeight<=el.clientHeight+1)break;el.classList.add(L[i]);}})();`} />
+        <script dangerouslySetInnerHTML={`(function(){var el=document.querySelector(".home-catalog__filters");if(!el||window.innerWidth<1000)return;var L=["home-catalog__filters--d0","home-catalog__filters--d1","home-catalog__filters--d2","home-catalog__filters--d3","home-catalog__filters--2col"];for(var i=0;i<L.length;i++){if(el.scrollHeight<=el.clientHeight+1)break;el.classList.add(L[i]);}})();`} />
         {isPdp.value ? (
           <div
             class="home-catalog__pdp-main"
