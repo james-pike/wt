@@ -36,7 +36,7 @@ export const allProducts = [
       "/skus/ATC3700L-white.png"
     ],
     "material": "",
-    "details": "100% polyester interlock (6.4 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, contoured fit, #ATC3700L",
+    "details": "100% polyester interlock (3.8 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, contoured fit, #ATC3700L",
     "garmentBrand": "ATC"
   },
   {
@@ -100,7 +100,7 @@ export const allProducts = [
       "/skus/ATC3700-white.png"
     ],
     "material": "",
-    "details": "100% polyester interlock (6.4 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, classic fit, #ATC3700",
+    "details": "100% polyester interlock (3.8 oz), moisture-wicking, breathable and snag-resistant, no-bleed fabric for printing, classic fit, #ATC3700",
     "garmentBrand": "ATC"
   },
   {
@@ -122,7 +122,7 @@ export const allProducts = [
       "/skus/L2018-charcoalheather.png"
     ],
     "material": "",
-    "details": "75/25 cotton/polyester fleece (15.7 oz), jersey-lined scuba hood, thumbhole cuffs, YKK full zip, classic fit, #L2018",
+    "details": "75/25 cotton/polyester fleece (9.4 oz), jersey-lined scuba hood, thumbhole cuffs, YKK full zip, classic fit, #L2018",
     "garmentBrand": "ATC"
   },
   {
@@ -170,7 +170,7 @@ export const allProducts = [
       "/skus/ATC1000L-white.png"
     ],
     "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, taped neck and shoulders, side-seamed, contoured fit, #ATC1000L",
+    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, taped neck and shoulders, side-seamed, contoured fit, #ATC1000L",
     "garmentBrand": "ATC"
   },
   {
@@ -246,7 +246,7 @@ export const allProducts = [
       "/skus/ATC1015-white.png"
     ],
     "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, rib collar and cuffs, OEKO-TEX Standard 100, classic fit, #ATC1015",
+    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, rib collar and cuffs, OEKO-TEX Standard 100, classic fit, #ATC1015",
     "garmentBrand": "ATC"
   },
   {
@@ -382,7 +382,7 @@ export const allProducts = [
       "/skus/no-photo.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (13.8 oz), half-zip collar, side pockets, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKD6718",
+    "details": "80/20 cotton/polyester fleece (8.3 oz), half-zip collar, side pockets, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6718",
     "garmentBrand": "Nike"
   },
   {
@@ -404,7 +404,7 @@ export const allProducts = [
       "/skus/no-photo.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (13.8 oz), half-zip collar, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKD6720",
+    "details": "80/20 cotton/polyester fleece (8.3 oz), half-zip collar, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #NKDX6720",
     "garmentBrand": "Nike"
   },
   {
@@ -524,7 +524,7 @@ export const allProducts = [
       "/skus/18610-metroblueheather.png"
     ],
     "material": "",
-    "details": "100% polyester sweater knit (9 oz), brushed tricot lining, two lower pockets and chest pocket, thumb exits, earbud-cord port, #18610",
+    "details": "100% polyester sweater knit (9 oz), tricot-lined pockets and zipper flap, two lower pockets and chest pocket, thumb exits, earbud-cord port, #18610",
     "garmentBrand": "Trimark"
   },
   {
@@ -582,7 +582,7 @@ export const allProducts = [
       "/skus/18157-vintagenavy.png"
     ],
     "material": "",
-    "details": "53/47 cotton/recycled polyester knit (7.5 oz), GRS-certified and bluesign-approved, moisture-wicking, UPF 40+, anti-pill, full zip, #18157",
+    "details": "53/47 cotton/recycled polyester knit (6.6 oz), GRS-certified and bluesign-approved, moisture-wicking, UPF 40+, anti-pill, full zip, #18157",
     "garmentBrand": "Trimark"
   },
   {
@@ -630,7 +630,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-45",
-    "name": "Women’s Rigi Eco Kit Button Cardi",
+    "name": "Women’s Rigi Eco Knit Button Cardi",
     "category": "Sweaters",
     "sizes": "XS - 2XL",
     "badge": "",
@@ -665,7 +665,7 @@ export const allProducts = [
       "/skus/WT-46.png"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (15.7 oz), jersey-lined scuba hood, thumbhole cuffs, classic fit, #F2045",
+    "details": "60/40 cotton/polyester fleece (9.4 oz), jersey-lined scuba hood, thumbhole cuffs, classic fit, #L2045",
     "garmentBrand": "ATC"
   },
   {
@@ -693,7 +693,7 @@ export const allProducts = [
       "/skus/98610-metroblueheather.png"
     ],
     "material": "",
-    "details": "100% polyester sweater knit (9 oz), brushed tricot lining, two lower pockets and chest pocket, thumb exits, earbud-cord port, #98610",
+    "details": "100% polyester sweater knit (9 oz), tricot-lined pockets and zipper flap, two lower pockets and chest pocket, thumb exits, earbud-cord port, #98610",
     "garmentBrand": "Trimark"
   },
   {
@@ -713,7 +713,7 @@ export const allProducts = [
       "/skus/WT-48.png"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (15.7 oz), jersey-lined hood, front pouch pocket, device pocket, raglan sleeves, classic fit, #F2045",
+    "details": "60/40 cotton/polyester fleece (9.4 oz), jersey-lined hood, front pouch pocket, device pocket, raglan sleeves, classic fit, #F2045",
     "garmentBrand": "ATC"
   },
   {
@@ -795,7 +795,7 @@ export const allProducts = [
       "/skus/WT-41.png"
     ],
     "material": "",
-    "details": "100% Dri-FIT polyester (8.8 oz), moisture-wicking, breathable, rib-knit collar, three-button placket, #203690",
+    "details": "100% Dri-FIT polyester (5.3 oz), moisture-wicking, breathable, rib-knit collar, three-button placket, #203690",
     "garmentBrand": "Nike"
   },
   {
@@ -843,7 +843,7 @@ export const allProducts = [
       "/skus/ATC1000-white.png"
     ],
     "material": "",
-    "details": "100% cotton (9.1 oz), compacted yarns reduce shrinkage, taped neck and shoulders, classic fit, #ATC1000",
+    "details": "100% cotton (5.5 oz), compacted yarns reduce shrinkage, taped neck and shoulders, classic fit, #ATC1000",
     "garmentBrand": "ATC"
   },
   {
@@ -1109,7 +1109,7 @@ export const allProducts = [
       "/skus/WT-49.png"
     ],
     "material": "",
-    "details": "80/20 cotton/polyester fleece (13.8 oz), jersey-lined three-panel hood, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #DR1499",
+    "details": "80/20 cotton/polyester fleece (8.3 oz), jersey-lined three-panel hood, front pouch pocket, rib-knit cuffs and waistband, embroidered Swoosh on left sleeve, classic fit, #DR1499",
     "garmentBrand": "Nike"
   },
   {
@@ -1135,12 +1135,12 @@ export const allProducts = [
       "/skus/M500S-wine.png"
     ],
     "material": "",
-    "details": "55/45 cotton/polyester twill (4.5 oz), wrinkle-resistant, stain-release finish, button-down collar, left chest pocket, tested to 50 industrial washes, #M500S",
+    "details": "55/45 cotton/polyester twill (4.5 oz), short sleeve, wrinkle-resistant, stain-release finish, button-down collar, left chest pocket, tested to 50 industrial washes, #M500S",
     "garmentBrand": "Harriton"
   },
   {
     "sku": "WT-42",
-    "name": "Men’s Core365 Men’s Optimum Short-Sleeve Twill Shirt",
+    "name": "Men’s Core365 Optimum Short-Sleeve Twill Shirt",
     "category": "Shirts",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1164,7 +1164,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-26",
-    "name": "Men’s Core365 Men’s Operate Long-Sleeve Twill Shirt",
+    "name": "Men’s Core365 Operate Long-Sleeve Twill Shirt",
     "category": "Shirts",
     "sizes": "S - 4XL",
     "badge": "",
@@ -1263,7 +1263,7 @@ export const allProducts = [
       "/skus/F2042-navyheather.jpg"
     ],
     "material": "",
-    "details": "60/40 cotton/polyester fleece (15.7 oz), quarter zip with YKK metal zipper, raglan sleeves, rib-knit collar cuffs and waistband, classic fit, #F2042",
+    "details": "60/40 cotton/polyester fleece (9.4 oz), quarter zip with YKK metal zipper, raglan sleeves, rib-knit collar cuffs and waistband, classic fit, #F2042",
     "garmentBrand": "ATC"
   },
   {
@@ -1365,7 +1365,7 @@ export const allProducts = [
       "/skus/L7603-pearlgreyheather.png"
     ],
     "material": "",
-    "details": "stretch polyester bonded to micro-fleece (13.5 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #L7603",
+    "details": "stretch polyester bonded to micro-fleece (8.1 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #L7603",
     "garmentBrand": "Coal Harbour"
   },
   {
@@ -1395,7 +1395,7 @@ export const allProducts = [
       "/skus/j7603-pearlgreyheather.png"
     ],
     "material": "",
-    "details": "stretch polyester bonded to micro-fleece (13.5 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #J7603",
+    "details": "stretch polyester bonded to micro-fleece (8.1 oz), water-repellent and wind-resistant, 1000 mm waterproof/breathable, storm flap with chin guard, YKK zippers, classic fit, #J7603",
     "garmentBrand": "Coal Harbour"
   },
   {
@@ -1503,7 +1503,7 @@ export const allProducts = [
       "/skus/WT-55.png"
     ],
     "material": "",
-    "details": "98/2 cotton/spandex canvas (8.5 oz), Rugged Flex stretch, relaxed hip and thigh, boot cut, cell-phone pocket, #102291",
+    "details": "98/2 cotton/spandex canvas (8.5 oz), Rugged Flex stretch, relaxed hip and thigh, straight leg, cell-phone pocket, #102291",
     "garmentBrand": "Carhartt"
   },
   {
@@ -1539,7 +1539,7 @@ export const allProducts = [
       "/skus/WT-57.png"
     ],
     "material": "",
-    "details": "100% acrylic, pompon with cuff, stretchy with shape retention, #1202",
+    "details": "100% acrylic, pompon with cuff, stretchy with shape retention, #C1202",
     "garmentBrand": "Other"
   },
   {
@@ -1768,7 +1768,7 @@ export const allProducts = [
     "sku": "WT-70",
     "name": "Handyman® 7-in-1 Convertible Jacket",
     "category": "Safety Jackets",
-    "sizes": "S - 5XL",
+    "sizes": "S - 4XL",
     "badge": "",
     "colors": [],
     "price": 170,
@@ -1821,7 +1821,7 @@ export const allProducts = [
   },
   {
     "sku": "WT-73",
-    "name": "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt",
+    "name": "Men’s Ultra Cotton Long Sleeve T-Shirt",
     "category": "Work Wear",
     "sizes": "XS - 4XL",
     "badge": "",
@@ -1864,7 +1864,7 @@ export const allProducts = [
       "/skus/2400-white.png"
     ],
     "material": "",
-    "details": "100% pre-shrunk cotton, long sleeve with chest pocket, 2\" silver reflective tape, X pattern on back, reinforced neck and shoulders, #2400",
+    "details": "100% pre-shrunk cotton, long sleeve, 2\" silver reflective tape, X pattern on back, reinforced neck and shoulders, #2400",
     "hiVis": true,
     "garmentBrand": "Gildan"
   },
@@ -1968,7 +1968,7 @@ export const allProducts = [
       "/skus/WT-77.png"
     ],
     "material": "",
-    "details": "composite toe, CSA-approved, electric-shock resistant (ESR), mid-cut ankle support, slip- and heat-resistant outsole, anti-perforation midsole, #MCFCMEHPB",
+    "details": "composite toe, CSA-approved, electric-shock resistant (ESR), mid-cut ankle support, slip- and heat-resistant outsole, anti-perforation midsole, #MCFCMEHPBG",
     "garmentBrand": "New Balance"
   },
   {
@@ -2129,7 +2129,7 @@ export const allProducts = [
       "/skus/WT-86.png"
     ],
     "material": "",
-    "details": "100% cotton (5.5 oz), hi-vis striping, compacted yarns reduce shrinkage, taped neck and shoulders, contoured fit, #ATC100L",
+    "details": "100% cotton (5.5 oz), hi-vis striping, compacted yarns reduce shrinkage, taped neck and shoulders, contoured fit, #ATC1000L",
     "hiVis": true,
     "garmentBrand": "ATC"
   },

@@ -24,8 +24,8 @@ export type LogoStyle = "tone" | "default";
 export const LOGO_SPOTS = ["Chest", "Sleeve"] as const;
 export type LogoSpot = (typeof LOGO_SPOTS)[number];
 
-const TOPS = new Set(["Shirts", "Sweaters", "Safety Jackets", "Work Wear"]);
-/** Tops with sleeves. Vests, pants, hats and footwear get no choice. */
+const TOPS = new Set(["Shirts", "Sweaters", "Work Wear"]);
+/** Tops with sleeves. Safety Jackets, vests, pants, hats and footwear get no choice. */
 export function hasLogoSpots(p: { category: string; name: string }): boolean {
   return TOPS.has(p.category) && !/\b(vest|pants?|shorts|overalls?)\b/i.test(p.name);
 }

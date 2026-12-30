@@ -94,7 +94,7 @@ async function fetchAndWrite() {
     "WT-70": { name: "Handyman® 7-in-1 Jacket" },
     "WT-71": { name: "Fleece Unlined Safety Hoodie" },
     "WT-72": { name: "Insulated Quilted Vest" },
-    "WT-73": { name: "Men’s Ultra Cotton Long Sleeve Pocket T-Shirt" },
+    "WT-73": { name: "Men’s Ultra Cotton Long Sleeve T-Shirt" },
     "WT-74": { name: "Ultra Cotton Pocket T-Shirt" },
     "WT-83": { name: "Hi-Vis Safety Driver’s Jacket" },
     "WT-84": { name: "Paramount Cotton Longsleeve Tee" },
@@ -151,7 +151,7 @@ async function fetchAndWrite() {
     "WT-37": ["3-inch folding cuff", "1x1 rib knit", "stretchy with great shape retention"],
     "WT-48": ["3-end fleece", "crossover neckline", "silver metal drawstring grommets", "front pouch pocket", "device pocket",
       "raglan sleeves", "rib-knit cuffs and waistband"],
-    "WT-49": ["80/20 cotton/polyester (13.8 oz)", "cotton-jersey-lined three-panel hood with flat tonal drawstrings", "crossover neckline",
+    "WT-49": ["80/20 cotton/polyester (8.3 oz)", "cotton-jersey-lined three-panel hood with flat tonal drawstrings", "crossover neckline",
       "taped neck", "set-in sleeves", "front pouch pocket", "rib-knit cuffs and waistband", "embroidered Swoosh on left sleeve", "classic fit"],
     "WT-51": ["interior storm flap with chin guard", "zippered lower pockets", "contrast-bound hem and armholes", "hi-vis back-shoulder panel"],
     "WT-54": ["3-end fleece", "raglan sleeves", "rib-knit cuffs and collar and waistband", "YKK silver metal zipper", "classic fit"],
@@ -306,7 +306,7 @@ async function fetchAndWrite() {
       "WT-31": "#1f2a44", // Women's Wilshire LS Shirt: Navy
       "WT-32": "#5e5c60", // Women's Stirling SS Shirt: Grey Storm
       "WT-33": "#a1a8b0", // Men's Wilshire LS Shirt: Grey
-      "WT-73": "#1f2a44", // Men's Ultra Cotton LS Pocket T-Shirt: Navy
+      "WT-73": "#1f2a44", // Men's Ultra Cotton LS T-Shirt: Navy
       "WT-74": "#53565A", // Ultra Cotton Pocket T-Shirt: Charcoal
     };
     foldedProducts = foldedProducts.map((p) => {
