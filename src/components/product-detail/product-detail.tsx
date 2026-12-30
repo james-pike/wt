@@ -31,6 +31,7 @@ const PDP_BRAND_LOGOS: Record<string, { src: string; slug: string; withName: boo
 };
 import { ProductImage } from "../product-image/product-image";
 import { LogoSlide } from "../logo-overlay/logo-slide";
+import { PANT_SIZES, pantFits, pantWaists } from "../../data/pant-sizes";
 import { getLogoConfig, hasLogoSpots, LOGO_SPOTS, logoAsset, type LogoSpot, type LogoPosition, type LogoStyle, type LogoBox } from "../../data/logo-placements";
 import { MOQ_BY_SKU } from "../../moq";
 import { CLOTHING_CATEGORIES } from "../../lib/categories";
@@ -98,7 +99,7 @@ function variantMapFromSizes(sizes: string): Record<string, string[]> | null {
 }
 
 // SKUs whose sizing is a waist × length grid (their own picker), never fit variants.
-const waistLengthSkus = new Set(["CAR-12", "CAR-14"]);
+const waistLengthSkus = new Set(["CAR-12", "CAR-14", ...Object.keys(PANT_SIZES)]);
 
 // Explicit fit-variant size maps. Any product not listed here still gets fit
 // variants automatically when its sizes string encodes them (variantMapFromSizes),
@@ -410,6 +411,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
     if (!p || !selectedSize.value) return;
     if (p.colors.length > 0 && !selectedColor.value) return;
     if (waistLengthSkus.has(p.sku) && (!selectedWaist.value || !selectedLength.value)) return;
+    if (PANT_SIZES[p.sku] && !pantFits(p.sku, selectedWaist.value, selectedLength.value)) return;
     if (getVariantMap(p) && !selectedVariant.value) return;
     const sizeVal = waistLengthSkus.has(p.sku)
       ? `W${selectedWaist.value} x L${selectedLength.value}`
@@ -955,7 +957,44 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 </div>
               </div>
             )}
-            {waistLengthSkus.has(p.sku) && (
+            {PANT_SIZES[p.sku] && (<>
+              <div class="product-modal__field">
+                <label class="product-modal__label">{t(PANT_SIZES[p.sku].womens ? "modal.size" : "product.waist", locale.value)}</label>
+                <div class="product-modal__options">
+                  {pantWaists(p.sku).map((w) => (
+                    <button
+                      key={w}
+                      class={`product-modal__option ${selectedWaist.value === w ? "active" : ""}`}
+                      aria-pressed={selectedWaist.value === w}
+                      onClick$={() => {
+                        selectedWaist.value = w;
+                        if (!pantFits(p.sku, w, selectedLength.value)) selectedLength.value = "";
+                      }}
+                    >
+                      {w}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div class="product-modal__field">
+                <label class="product-modal__label">{t("product.inseam", locale.value)}</label>
+                <div class="product-modal__options">
+                  {Object.keys(PANT_SIZES[p.sku].inseams).map((l) => (
+                    <button
+                      key={l}
+                      class={`product-modal__option ${selectedLength.value === l ? "active" : ""}`}
+                      aria-pressed={selectedLength.value === l}
+                      disabled={!pantFits(p.sku, selectedWaist.value, l)}
+                      style={pantFits(p.sku, selectedWaist.value, l) ? undefined : { opacity: 0.35, cursor: "not-allowed", textDecoration: "line-through" }}
+                      onClick$={() => (selectedLength.value = l)}
+                    >
+                      {l}"
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>)}
+            {waistLengthSkus.has(p.sku) && !PANT_SIZES[p.sku] && (
               <div class="product-modal__field product-modal__waist-length-row">
                 <div class="product-modal__select-group">
                   <label class="product-modal__label">{t("product.waist", locale.value)}</label>
@@ -1060,7 +1099,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
                 onClick$={addToCart}
               >
                 <span class="product-modal__add-label">
-                  <span class="product-modal__add-label-text product-modal__add-label-text--primary">{selectedSize.value ? t("modal.addtocart", locale.value) : t("modal.selectsize", locale.value)}</span>
+                  <span class="product-modal__add-label-text product-modal__add-label-text--primary">{selectedSize.value && (!PANT_SIZES[p.sku] || (selectedWaist.value && selectedLength.value)) ? t("modal.addtocart", locale.value) : t("modal.selectsize", locale.value)}</span>
                   <span class="product-modal__add-label-text product-modal__add-label-text--added">{t("modal.added", locale.value)}</span>
                 </span>
                 <span class="product-modal__add-mark" aria-hidden="true">

@@ -94,6 +94,10 @@ async function fetchAndWrite() {
     "WT-70": { name: "Handyman® 7-in-1 Jacket" },
     "WT-71": { name: "Fleece Unlined Safety Hoodie" },
     "WT-72": { name: "Insulated Quilted Vest" },
+    // Pants: a short range for the cards. The page's picker uses src/data/pant-sizes.ts.
+    "WT-36": { sizes: "0 - 18" },
+    "WT-38": { sizes: "28 - 46 waist" },
+    "WT-55": { sizes: "28 - 54 waist" },
     "WT-73": { name: "Men’s Ultra Cotton Long Sleeve T-Shirt" },
     "WT-74": { name: "Ultra Cotton Pocket T-Shirt" },
     "WT-83": { name: "Hi-Vis Safety Driver’s Jacket" },

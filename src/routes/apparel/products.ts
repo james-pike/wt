@@ -1045,7 +1045,7 @@ export const allProducts = [
     "sku": "WT-36",
     "name": "Women’s Tough Duck 360° Stretch-Waist Flex-Twill Cargo Pant",
     "category": "Work Wear",
-    "sizes": "One Size",
+    "sizes": "0 - 18",
     "badge": "",
     "colors": [],
     "price": 75,
@@ -1492,7 +1492,7 @@ export const allProducts = [
     "sku": "WT-55",
     "name": "Men’s RUGGED FLEX Canvas Work Pant",
     "category": "Work Wear",
-    "sizes": "28 - 46 waist",
+    "sizes": "28 - 54 waist",
     "badge": "",
     "colors": [
       "#1a1a18"

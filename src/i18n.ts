@@ -306,6 +306,7 @@ const translations = {
   "product.more": { en: "More", fr: "Plus de" },
   "product.notfound": { en: "Product not found.", fr: "Produit introuvable." },
   "product.waist": { en: "Waist", fr: "Tour de taille" },
+  "product.inseam": { en: "Inseam", fr: "Entrejambe" },
   "product.length": { en: "Length", fr: "Longueur" },
   "product.variant": { en: "Variant", fr: "Variante" },
   "product.select": { en: "Select", fr: "Choisir" },
