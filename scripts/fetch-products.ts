@@ -90,7 +90,7 @@ async function fetchAndWrite() {
     "WT-64": { name: "Cotton-Lined Safety Hoodie" },
     "WT-65": { name: "Safety Fleece Hoodie" },
     "WT-66": { name: "Micro Fleece Zip Hoodie", colors: ["#1a1a18"] }, // was "Black Hi-Viz …"
-    "WT-68": { name: "Women’s Tricot Poly Interlock Safety Vest – Zipper Closure" },
+    "WT-68": { name: "Women’s Tricot Poly Interlock Safety Vest" },
     "WT-70": { name: "Handyman® 7-in-1 Jacket" },
     "WT-71": { name: "Fleece Unlined Safety Hoodie" },
     "WT-72": { name: "Insulated Quilted Vest" },
@@ -105,6 +105,11 @@ async function fetchAndWrite() {
     "WT-85": { name: "Optimum Cotton T-Shirt" },
     "WT-86": { name: "Ladies Everyday Cotton T-Shirt" },
   };
+
+  // One-colour products the database lists no colour for: all come in black, so
+  // their cards and pages show a black swatch.
+  const BLACK_ONLY = new Set(["WT-35", "WT-36", "WT-38", "WT-60", "WT-63", "WT-64", "WT-65", "WT-67", "WT-68", "WT-70",
+    "WT-78", "WT-79", "WT-88"]);
 
   // Hi-vis garments: flagged so the storefront shows a "Hi-Vis" tag by the
   // colour swatches (the names above no longer say it).
@@ -192,6 +197,7 @@ async function fetchAndWrite() {
         portals: row.portals ? JSON.parse(row.portals) : undefined,
       })).map((p) => ({ ...p, ...OVERRIDES[p.sku] }))
       .map((p) => (TITLES[p.sku] ? { ...p, name: TITLES[p.sku] } : p))
+      .map((p) => (BLACK_ONLY.has(p.sku) && !p.colors.length ? { ...p, colors: ["#1a1a18"] } : p))
       // Price set by hand: Blundstone XFR 962 is a flat $259 (the list price is $259.95).
       .map((p) => (p.sku === "WT-82" ? { ...p, price: 259 } : p))
       .map((p) => (HI_VIS.has(p.sku) ? { ...p, hiVis: true } : p))

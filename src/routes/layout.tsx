@@ -26,7 +26,8 @@ import type { OrderEmailData, PaymentMethod } from "../lib/orders";
 import { getGiftCard, giftContribution, isDemoGiftCode } from "../lib/giftcards";
 import { giftCheckout, poAllowed } from "../lib/checkout-rules";
 import { createCheckoutSession } from "../lib/stripe";
-import { appPassword, endSession, getLoginType, startSession, type LoginType } from "../lib/session";
+import { clearFailures, giftDb, lockedFor, recordFailure } from "../lib/gift-admin";
+import { adminPasswordOk, adminSetupProblem, appPassword, endSession, getLoginType, startAdmin, startSession } from "../lib/session";
 
 const LOCALE_COOKIE = "ce_locale";
 
@@ -99,23 +100,40 @@ function timingSafeEq(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// One password box, two passwords: the store's (APP_PASSWORD) opens the shop,
+// the admin's (ADMIN_PASSWORD) opens the gift card page.
 export const useLogin = routeAction$(
-  async ({ password }, { cookie, fail, env }) => {
-    const accounts: { type: Exclude<LoginType, null>; pass: string | undefined }[] = [
-      { type: "clothing", pass: appPassword(env) },
-    ];
-    if (!accounts.some((a) => a.pass)) {
-      return fail(500, { message: "Login not configured" });
+  async ({ password }, { cookie, fail, env, request, clientConn, redirect }) => {
+    const storePass = appPassword(env);
+    if (!storePass) return fail(500, { message: "Login not configured" });
+    if (timingSafeEq(password, storePass)) {
+      if (!(await startSession(cookie, env, "clothing"))) return fail(500, { message: "Login not configured" });
+      return { success: true };
     }
-    const match = accounts.find((a) => a.pass && timingSafeEq(password, a.pass));
-    if (!match) {
-      return fail(401, { message: "Invalid password" });
+    // Not the store password: a guess at the admin one, so it's counted (see
+    // lib/gift-admin.ts). The limit never stops the store password above, and
+    // only a correct admin password resets the count.
+    let admin = false, wait = 0;
+    if (!adminSetupProblem(env)) {
+      const ip = request.headers.get("cf-connecting-ip") || clientConn.ip || "unknown";
+      try {
+        const db = giftDb(env);
+        wait = await lockedFor(db, ip);
+        if (!wait) {
+          if (await adminPasswordOk(env, password)) { await clearFailures(db, ip); admin = true; }
+          else await recordFailure(db, ip);
+        }
+      } catch (err) {
+        // Wrong guesses can't be counted without the database: no admin login.
+        console.error("Admin login check failed:", err);
+      }
     }
-    if (!(await startSession(cookie, env, match.type))) return fail(500, { message: "Login not configured" });
-    return { success: true };
+    if (admin && (await startAdmin(cookie, env))) throw redirect(302, "/admin/");
+    if (wait) return fail(429, { message: `Invalid password. After too many wrong attempts, the admin password is off for ${wait} minute${wait === 1 ? "" : "s"}.` });
+    return fail(401, { message: "Invalid password" });
   },
   zod$({
-    password: z.string().min(1).max(128),
+    password: z.string().min(1).max(200),
   }),
 );
 

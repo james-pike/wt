@@ -44,6 +44,9 @@ const cardImgNorm = (color: string) =>
   (CARD_IMG_NAME_ALIAS[color.toLowerCase()] ?? colorName(color, "en"))
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
+// "" for a colour with no photo of its own (the blank placeholder): the picture
+// then stays as it is when that colour is picked.
+export const isNoPhoto = (src: string) => src.includes("no-photo");
 export function imageForColor(item: Product, color: string): string {
   const imgs = (item.imgs && item.imgs.length ? item.imgs : [item.img]) as string[];
   const colors = (item.colors || []) as string[];
@@ -53,7 +56,7 @@ export function imageForColor(item: Product, color: string): string {
   // "white", so clicking White would otherwise return the grey image.
   if (colors.length === imgs.length) {
     const i = colors.indexOf(color);
-    if (i >= 0) return imgs[i];
+    if (i >= 0) return isNoPhoto(imgs[i]) ? "" : imgs[i];
   }
   const norm = cardImgNorm(color);
   if (norm) {
@@ -343,6 +346,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
   // sibling, so that's what we preload — called on hover to pre-warm, and
   // awaited on click so the image only changes once the new one is ready.
   const preload = $((src: string) => {
+    if (!src) return;
     const im = new Image();
     im.src = src.replace(/\.(jpe?g|png)$/i, ".webp");
     return im.decode().catch(() => {});
@@ -733,6 +737,7 @@ export const ProductCard = component$<{ item: Product; sku: string; index: numbe
                         // (logo products) or the plain colour photo.
                         const src = cc ? cc.views.front.src.replace(/\.webp$/i, "-logo.webp") : imageForColor(item, c);
                         activeColor.value = c; // immediate: swatch highlight
+                        if (!src) return; // no photo of this colour: the picture stays
                         // Decode before swapping so it paints at once; capped so a
                         // slow/uncached decode can't block the swap.
                         await Promise.race([preload(src), new Promise((r) => setTimeout(r, 400))]);

@@ -1,36 +1,22 @@
 import { $, component$, sync$, useComputed$, useSignal, useStore } from "@builder.io/qwik";
-import { Form, routeAction$, routeLoader$, server$, z, zod$, type DocumentHead } from "@builder.io/qwik-city";
-import { clearFailures, giftDb, listCards, lockedFor, makeCards, recordFailure } from "../../lib/gift-admin";
+import { Form, routeAction$, routeLoader$, server$, type DocumentHead } from "@builder.io/qwik-city";
+import { giftDb, listCards, makeCards } from "../../lib/gift-admin";
 import { MAX_AMOUNT, MAX_BATCH, type AdminCard } from "../../lib/gift-limits";
-import { adminPasswordOk, adminSetupProblem, endAdmin, isAdmin, startAdmin } from "../../lib/session";
+import { endAdmin, isAdmin } from "../../lib/session";
 
-// /admin: makes gift card codes. Its own login (ADMIN_PASSWORD), apart from the
-// shop's. The "!" in the file name leaves out the shop's header, cart and login.
+// Makes gift card codes. Opened by typing the admin password (ADMIN_PASSWORD) in
+// the site's normal login box; anyone not signed in as admin is sent there. The
+// "!" in the file name leaves out the shop's header, cart and login.
 
-export const useAdmin = routeLoader$(async ({ cookie, env, cacheControl, headers }) => {
+export const useAdmin = routeLoader$(async ({ cookie, env, cacheControl, headers, redirect }) => {
   cacheControl({ noStore: true, maxAge: 0 });
   headers.set("X-Robots-Tag", "noindex, nofollow");
-  if (!(await isAdmin(cookie, env))) return { signedIn: false, problem: adminSetupProblem(env), cards: [] as AdminCard[], error: "" };
-  try { return { signedIn: true, problem: "", cards: await listCards(giftDb(env)), error: "" }; }
-  catch { return { signedIn: true, problem: "", cards: [] as AdminCard[], error: "Couldn't load the gift cards. Refresh the page to try again." }; }
+  if (!(await isAdmin(cookie, env))) throw redirect(302, "/");
+  try { return { cards: await listCards(giftDb(env)), error: "" }; }
+  catch { return { cards: [] as AdminCard[], error: "Couldn't load the gift cards. Refresh the page to try again." }; }
 });
 
-export const useAdminLogin = routeAction$(async ({ password }, { cookie, env, fail, request, clientConn }) => {
-  const problem = adminSetupProblem(env);
-  if (problem) return fail(500, { message: problem });
-  const ip = request.headers.get("cf-connecting-ip") || clientConn.ip || "unknown";
-  // Can't count wrong guesses without the database, so no login without it.
-  try {
-    const db = giftDb(env), wait = await lockedFor(db, ip);
-    if (wait) return fail(429, { message: `Too many wrong attempts. Try again in ${wait} minute${wait === 1 ? "" : "s"}.` });
-    if (!(await adminPasswordOk(env, password))) { await recordFailure(db, ip); return fail(401, { message: "Wrong password" }); }
-    await clearFailures(db, ip);
-  } catch { return fail(503, { message: "Couldn't sign in just now. Try again in a moment." }); }
-  await startAdmin(cookie, env);
-  return { success: true };
-}, zod$({ password: z.string().min(1).max(200) }));
-
-export const useAdminLogout = routeAction$(async (_, { cookie }) => { endAdmin(cookie); return { success: true }; });
+export const useAdminLogout = routeAction$(async (_, { cookie, redirect }) => { endAdmin(cookie); throw redirect(302, "/"); });
 
 type MakeResult = { cards?: AdminCard[]; all?: AdminCard[]; error?: string };
 export const generate = server$(async function (input: { press: string; amount: number; names: string[]; note: string }): Promise<MakeResult> {
@@ -89,7 +75,6 @@ const CSS = `
 .wa td{padding:8px 10px;border-bottom:1px solid #eeebe5}
 .wa .num{text-align:right;font-variant-numeric:tabular-nums}
 .wa code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:700;white-space:nowrap}
-.wa-login{max-width:380px;margin:12vh auto 0;padding:0 16px}
 @media (max-width:640px){.wa-top{padding:10px 14px;gap:10px}.wa-top img{height:20px}.wa-top b{font-size:15px}.wa-card{padding:16px}.wa-bar h2{flex:1 0 100%}.wa-bar input{flex:1 1 150px;width:auto!important}.wa-row{grid-template-columns:1fr 1fr}.wa-row div:last-child{grid-column:1/-1}}
 `;
 
@@ -229,28 +214,11 @@ const Maker = component$(() => {
   );
 });
 
-export default component$(() => {
-  const admin = useAdmin();
-  const login = useAdminLogin();
-  return (
-    <>
-      <style dangerouslySetInnerHTML={CSS} />
-      {admin.value.signedIn ? <Maker /> : (
-        <div class="wa">
-          <div class="wa-login">
-            <Form action={login} reloadDocument class="wa-card">
-              <img src="/logo-black.webp" alt="Wills" width="160" height="35" style="display:block;margin:0 0 18px;height:auto;" />
-              <h1>Gift Card Admin</h1>
-              {(login.value?.message || admin.value.problem) && <div class="wa-err" role="alert" style="margin-bottom:14px;">{login.value?.message || admin.value.problem}</div>}
-              <label for="admin-password">Admin password</label>
-              <input id="admin-password" name="password" type="password" autoComplete="current-password" required />
-              <button type="submit" class="go" style="width:100%;margin-top:14px;">Sign in</button>
-            </Form>
-          </div>
-        </div>
-      )}
-    </>
-  );
-});
+export default component$(() => (
+  <>
+    <style dangerouslySetInnerHTML={CSS} />
+    <Maker />
+  </>
+));
 
 export const head: DocumentHead = { title: "Gift Card Admin - Wills", meta: [{ name: "robots", content: "noindex, nofollow" }] };

@@ -272,11 +272,24 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
   // For per-colour products (each colour maps to its own images, e.g. the Travis
   // Mathew polos with front/side/chest per colour) show ONLY the selected
   // colour's images in the gallery, instead of every colour's images at once.
+  // The colour whose photo is showing. Picking a colour with no photo of its own
+  // (the blank placeholder) selects it but leaves the picture as it was.
+  const shownColor = useSignal("");
+  useTask$(({ track }) => {
+    const p = track(() => product.value);
+    const color = track(() => selectedColor.value);
+    if (!p || !color) { shownColor.value = ""; return; } // new product: start over
+    const blank = (c: string) =>
+      p.imgs?.length === p.colors.length && !!p.imgs[p.colors.indexOf(c)]?.includes("no-photo");
+    if (!blank(color)) shownColor.value = color;
+    else if (!p.colors.includes(shownColor.value) || blank(shownColor.value)) shownColor.value = "";
+  });
   const visibleImgs = useComputed$(() => {
     const p = product.value;
     if (!p) return [] as string[];
     const all = (p.imgs && p.imgs.length ? p.imgs : [p.img]) as string[];
-    const color = selectedColor.value;
+    const color = shownColor.value;
+    if (!color && all.some((s) => s.includes("no-photo"))) return [p.img];
     // Folded one-image-per-colour products (parallel colors[]/imgs[]): show ONLY
     // the selected colour's single image. The other colours are swatch variants,
     // never alternate gallery slides — so e.g. picking grey on the UA polo shows
@@ -466,7 +479,7 @@ export const ProductDetailPanel = component$<ProductDetailPanelProps>((props) =>
         if (selectedColor.value) {
           const all = (p.imgs && p.imgs.length ? p.imgs : [p.img]) as string[];
           const idx = colorImgIndex.value[selectedColor.value];
-          if (idx !== undefined && all[idx]) colorImg = all[idx];
+          if (idx !== undefined && all[idx] && !all[idx].includes("no-photo")) colorImg = all[idx];
         }
         // Prefer the composited logo thumbnail when we have one.
         if (logoThumb) colorImg = logoThumb;

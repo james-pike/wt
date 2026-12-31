@@ -1031,7 +1031,9 @@ export const allProducts = [
     "category": "Hats",
     "sizes": "One Size",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 15,
     "img": "/skus/WT-35.png",
     "imgs": [
@@ -1047,7 +1049,9 @@ export const allProducts = [
     "category": "Work Wear",
     "sizes": "0 - 18",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 75,
     "img": "/skus/WT-36.png",
     "imgs": [
@@ -1082,7 +1086,9 @@ export const allProducts = [
     "category": "Work Wear",
     "sizes": "28 - 46 waist",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 75,
     "img": "/skus/WT-38.png",
     "imgs": [
@@ -1574,7 +1580,9 @@ export const allProducts = [
     "category": "Safety Jackets",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 75,
     "img": "/skus/WT-60.png",
     "imgs": [
@@ -1629,7 +1637,9 @@ export const allProducts = [
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 55,
     "img": "/skus/WT-63.png",
     "imgs": [
@@ -1646,7 +1656,9 @@ export const allProducts = [
     "category": "Safety Jackets",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 105,
     "img": "/skus/WT-64.png",
     "imgs": [
@@ -1663,7 +1675,9 @@ export const allProducts = [
     "category": "Safety Jackets",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 65,
     "img": "/skus/WT-65.png",
     "imgs": [
@@ -1699,7 +1713,9 @@ export const allProducts = [
     "category": "Work Wear",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 40,
     "img": "/skus/WT-67.png",
     "imgs": [
@@ -1712,11 +1728,13 @@ export const allProducts = [
   },
   {
     "sku": "WT-68",
-    "name": "Women’s Tricot Poly Interlock Safety Vest – Zipper Closure",
+    "name": "Women’s Tricot Poly Interlock Safety Vest",
     "category": "Work Wear",
     "sizes": "XS - 3XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 35,
     "img": "/skus/WT-68.png",
     "imgs": [
@@ -1753,7 +1771,9 @@ export const allProducts = [
     "category": "Safety Jackets",
     "sizes": "S - 4XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 170,
     "img": "/skus/WT-70.png",
     "imgs": [
@@ -1960,7 +1980,9 @@ export const allProducts = [
     "category": "Safety Shoes",
     "sizes": "7 - 15",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 130,
     "img": "/skus/WT-78.png",
     "imgs": [
@@ -1976,7 +1998,9 @@ export const allProducts = [
     "category": "Safety Shoes",
     "sizes": "6 - 10",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 130,
     "img": "/skus/WT-79.png",
     "imgs": [
@@ -2140,7 +2164,9 @@ export const allProducts = [
     "category": "Safety Jackets",
     "sizes": "S - 5XL",
     "badge": "",
-    "colors": [],
+    "colors": [
+      "#1a1a18"
+    ],
     "price": 198,
     "img": "/skus/WT-88.png",
     "imgs": [
