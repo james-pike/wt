@@ -153,7 +153,7 @@ const Maker = component$(() => {
             <div><label for="count">How many cards</label>
               <input id="count" type="number" min="1" max={MAX_BATCH} step="1" inputMode="numeric" value={st.count} onInput$={(_, el) => { st.count = el.value; if (el.value) resize(Number(el.value)); }} /></div>
           </div>
-          {Number(st.count) > MAX_BATCH && <div class="wa-note" role="status">{`Do ${MAX_BATCH} per batch. For more, generate another batch after this one.`}</div>}
+          {Number(st.count) > MAX_BATCH && <div class="wa-note" role="status">{`Limit ${MAX_BATCH} per batch. For more, generate another batch after this one.`}</div>}
           <div style="margin:18px 0 6px;"><b>Names (optional)</b> <span class="wa-muted">To add many, copy a column of names from Excel and paste it in the first box.</span></div>
           <div class="wa-names">
             {st.names.map((n, i) => (
