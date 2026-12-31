@@ -4,7 +4,7 @@
  */
 import { createClient, type Client } from "@libsql/client";
 import type { RequestEventBase } from "@builder.io/qwik-city";
-import { GIFT_CARD_VENDOR } from "./giftcards";
+import { GIFT_CARD_VENDOR, getGiftCard, type GiftCard } from "./giftcards";
 import { MAX_BATCH, type AdminCard } from "./gift-limits";
 import { adminKey } from "./session";
 
@@ -65,19 +65,44 @@ export async function makeCards(db: Client, env: Env, press: string, amount: num
   return made();
 }
 
-// ── Password guesses ─────────────────────────────────────────────
-// Same rule and table as cm-admin (login_failures): 8 wrong in 15 minutes from
-// one address, then wait. "wills-admin:" keeps the two sites' counts apart.
-const MAX_FAILS = 8, WINDOW = 15 * 60_000;
-const who = (ip: string) => `wills-admin:${ip}`;
+// ── Wrong guesses ────────────────────────────────────────────────
+// Counted per internet address in the table cm-admin's login uses too
+// (login_failures); the prefix keeps each count apart.
+const WINDOW = 15 * 60_000;
 const TABLE = "CREATE TABLE IF NOT EXISTS login_failures (ip TEXT NOT NULL, at INTEGER NOT NULL)";
 
-export async function lockedFor(db: Client, ip: string): Promise<number> {
-  await db.execute(TABLE);
-  const row = (await db.execute({ sql: "SELECT COUNT(*) AS n, MIN(at) AS first FROM login_failures WHERE ip = ? AND at > ?", args: [who(ip), Date.now() - WINDOW] })).rows[0] as any;
-  return Number(row.n) < MAX_FAILS ? 0 : Math.max(1, Math.ceil((Number(row.first) + WINDOW - Date.now()) / 60_000));
+function guessLimit(prefix: string, max: number) {
+  const who = (ip: string) => `${prefix}:${ip}`;
+  return {
+    /** Minutes left to wait, or 0. */
+    async lockedFor(db: Client, ip: string): Promise<number> {
+      await db.execute(TABLE);
+      const row = (await db.execute({ sql: "SELECT COUNT(*) AS n, MIN(at) AS first FROM login_failures WHERE ip = ? AND at > ?", args: [who(ip), Date.now() - WINDOW] })).rows[0] as any;
+      return Number(row.n) < max ? 0 : Math.max(1, Math.ceil((Number(row.first) + WINDOW - Date.now()) / 60_000));
+    },
+    record: (db: Client, ip: string) => db.execute({ sql: "INSERT INTO login_failures (ip, at) VALUES (?, ?)", args: [who(ip), Date.now()] }),
+    clear: (db: Client, ip: string) => db.execute({ sql: "DELETE FROM login_failures WHERE ip = ?", args: [who(ip)] }),
+  };
 }
-export const recordFailure = (db: Client, ip: string) =>
-  db.execute({ sql: "INSERT INTO login_failures (ip, at) VALUES (?, ?)", args: [who(ip), Date.now()] });
-export const clearFailures = (db: Client, ip: string) =>
-  db.execute({ sql: "DELETE FROM login_failures WHERE ip = ?", args: [who(ip)] });
+
+export const adminGuesses = guessLimit("wills-admin", 8);
+// Higher than the login's: a whole office can share one address.
+const codeGuesses = guessLimit("wills-gift", 20);
+
+export const clientIp = (ev: Pick<RequestEventBase, "request" | "clientConn">) =>
+  ev.request.headers.get("cf-connecting-ip") || ev.clientConn.ip || "unknown";
+
+/**
+ * A code typed at checkout → its usable card, or null. After too many wrong
+ * codes from one address no code is looked up, right or wrong, until `wait`
+ * minutes pass. If the counting itself fails the lookup still works: the codes
+ * are too long to guess, so a hiccup shouldn't stop real customers.
+ */
+export async function lookUpCode(db: Client, ip: string, code: string): Promise<{ card: GiftCard | null; wait: number }> {
+  const wait = await codeGuesses.lockedFor(db, ip).catch((err) => { console.error("Gift code limit check failed:", err); return 0; });
+  if (wait) return { card: null, wait };
+  const card = await getGiftCard(db, code);
+  if (card?.active) return { card, wait: 0 };
+  await codeGuesses.record(db, ip).catch((err) => console.error("Gift code limit count failed:", err));
+  return { card: null, wait: 0 };
+}

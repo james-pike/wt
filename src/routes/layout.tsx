@@ -26,7 +26,7 @@ import type { OrderEmailData, PaymentMethod } from "../lib/orders";
 import { getGiftCard, giftContribution, isDemoGiftCode } from "../lib/giftcards";
 import { giftCheckout, poAllowed } from "../lib/checkout-rules";
 import { createCheckoutSession } from "../lib/stripe";
-import { clearFailures, giftDb, lockedFor, recordFailure } from "../lib/gift-admin";
+import { adminGuesses, clientIp, giftDb, lookUpCode } from "../lib/gift-admin";
 import { adminPasswordOk, adminSetupProblem, appPassword, endSession, getLoginType, startAdmin, startSession } from "../lib/session";
 
 const LOCALE_COOKIE = "ce_locale";
@@ -115,13 +115,13 @@ export const useLogin = routeAction$(
     // only a correct admin password resets the count.
     let admin = false, wait = 0;
     if (!adminSetupProblem(env)) {
-      const ip = request.headers.get("cf-connecting-ip") || clientConn.ip || "unknown";
+      const ip = clientIp({ request, clientConn });
       try {
         const db = giftDb(env);
-        wait = await lockedFor(db, ip);
+        wait = await adminGuesses.lockedFor(db, ip);
         if (!wait) {
-          if (await adminPasswordOk(env, password)) { await clearFailures(db, ip); admin = true; }
-          else await recordFailure(db, ip);
+          if (await adminPasswordOk(env, password)) { await adminGuesses.clear(db, ip); admin = true; }
+          else await adminGuesses.record(db, ip);
         }
       } catch (err) {
         // Wrong guesses can't be counted without the database: no admin login.
@@ -153,13 +153,14 @@ export const checkGiftCardBalance = server$(async function (code: string) {
   const tursoToken = env.get("TURSO_AUTH_TOKEN") || env.get("VITE_TURSO_AUTH_TOKEN");
   if (!tursoUrl || !tursoToken) return { valid: false, balance: 0, error: "not_configured" as const };
   const db = createClient({ url: tursoUrl, authToken: tursoToken });
-  const card = await getGiftCard(db, (code || "").slice(0, 64));
-  if (!card || !card.active) return { valid: false, balance: 0, firstName: "", lastName: "" };
+  const { card, wait } = await lookUpCode(db, clientIp(this), String(code || "").slice(0, 64));
+  if (wait) return { valid: false, balance: 0, error: "too_many" as const, wait };
+  if (!card) return { valid: false, balance: 0, firstName: "", lastName: "" };
   return { valid: true, balance: card.balance, firstName: card.firstName, lastName: card.lastName };
 });
 
 export const useSubmitOrder = routeAction$(
-  async (data, { fail, env, cookie, url }) => {
+  async (data, { fail, env, cookie, url, request, clientConn }) => {
     const lt = await getLoginType(cookie, env);
     if (!lt) {
       return fail(401, { message: "Not authenticated" });
@@ -237,25 +238,26 @@ export const useSubmitOrder = routeAction$(
     }
     const db = createClient({ url: tursoUrl, authToken: tursoToken });
 
+    // A retry of an order that already went through (its reply was lost): answer
+    // with that order, before the gift card (now with a lower balance) is looked at.
+    const idemKey = (idempotencyKey || "").trim() || null;
+    if (idemKey) {
+      const done = (await db.execute({ sql: "SELECT id FROM orders WHERE idempotency_key = ? AND vendor = 'wills' AND paid_at IS NOT NULL", args: [idemKey] })).rows[0] as any;
+      if (done) return { success: true, orderNumber: await wtNumber(db, done.id) };
+    }
+
     // Gift-card checkout: the gift card # identifies the employee — every order
     // needs a valid card, and the name on the card is the order's name (the
     // checkout locks the name fields when the card carries one).
     if (isGift && paymentMethod !== "po") {
       if (!wantsGift) return fail(400, { message: "Pay with your gift card." });
       if (!data.giftCardCode) return fail(400, { message: "Enter your gift card number." });
-      const holder = await getGiftCard(db, data.giftCardCode);
-      if (!holder || !holder.active) return fail(400, { message: "Gift card not found." });
+      const { card: holder, wait } = await lookUpCode(db, clientIp({ request, clientConn }), data.giftCardCode);
+      if (wait) return fail(429, { message: "Too many wrong gift card codes.", wait });
+      if (!holder) return fail(400, { message: "Gift card not found." });
       const holderName = `${holder.firstName} ${holder.lastName}`.trim();
       if (holderName) employee.name = holderName;
       else if (!employee.name?.trim()) return fail(400, { message: "Enter your first and last name." });
-    }
-
-    // A retry of an order that already went through (its reply was lost): answer
-    // with that order, before the gift card's now lower balance is looked at.
-    const idemKey = (idempotencyKey || "").trim() || null;
-    if (idemKey) {
-      const done = (await db.execute({ sql: "SELECT id FROM orders WHERE idempotency_key = ? AND vendor = 'wills' AND paid_at IS NOT NULL", args: [idemKey] })).rows[0] as any;
-      if (done) return { success: true, orderNumber: await wtNumber(db, done.id) };
     }
 
     // ---- Resolve the gift-card contribution (if any) ----

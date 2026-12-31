@@ -92,6 +92,8 @@ export default component$(() => {
   // Server/submission failure (DB, network) shown in a prominent modal — as
   // visible as the success modal — separate from inline field-validation.
   const serverError = useSignal("");
+  // Minutes to wait when the order was refused for too many wrong codes.
+  const giftWait = useSignal(0);
   const showError = useSignal(false);
   // One stable idempotency key per checkout visit — shared across all retries
   // so a re-submit can never create a duplicate order (server dedupes on it).
@@ -142,7 +144,8 @@ export default component$(() => {
         }
       } else {
         giftBalance.value = null;
-        giftError.value = t("pay.gift.invalid", locale.value);
+        const wait = v && "wait" in v ? v.wait : 0;
+        giftError.value = wait ? t("pay.gift.wait", locale.value).replace("{n}", String(wait)) : t("pay.gift.invalid", locale.value);
       }
     } catch {
       giftBalance.value = null;
@@ -379,7 +382,8 @@ export default component$(() => {
         console.error(`Order submit threw (attempt ${attempt}/${MAX_TRIES}):`, err);
       }
       // A card order answers with a Stripe link instead of success — also final.
-      if (v?.success === true || v?.redirectUrl) break;
+      // So is a refusal after too many wrong gift card codes.
+      if (v?.success === true || v?.redirectUrl || v?.wait) break;
       console.error(`Order not confirmed (attempt ${attempt}/${MAX_TRIES}):`, v ?? lastNetworkErr);
       if (attempt < MAX_TRIES) await new Promise((r) => setTimeout(r, 1500 * attempt));
     }
@@ -403,6 +407,7 @@ export default component$(() => {
         msg = msg || t("cart.error.unconfirmed", locale.value);
       }
       serverError.value = msg;
+      giftWait.value = Number(v?.wait) || 0;
       showError.value = true;
       console.error("Order submission failed after retries.");
       submitting.value = false;
@@ -860,7 +865,7 @@ export default component$(() => {
         <Modal.Panel class="modal-overlay">
           <div class="modal order-confirm order-confirm--error">
             <h2 class="order-confirm__title">{t("order.fail.title", locale.value)}</h2>
-            <p class="order-confirm__text">{t("order.fail.text", locale.value)}</p>
+            <p class="order-confirm__text">{giftWait.value ? t("pay.gift.wait", locale.value).replace("{n}", String(giftWait.value)) : t("order.fail.text", locale.value)}</p>
             <div class="order-confirm__actions">
               <button
                 type="button"

@@ -21323,11 +21323,11 @@ html body:not(#cm):not(#wt) .site-header .site-header__search > svg { color: #ff
    were cut off below the fold. Same as the Milestone Awards checkout. */
 html body .checkout-page .drawer.cart-drawer { overflow-y: auto !important; overscroll-behavior: contain; }
 
-/* Gift card code field: short, like the Milestone Awards one (codes are a
-   handful of characters), with Apply right beside it. */
+/* Gift card code field: just wide enough to show a whole 11-character code,
+   with Apply right beside it. */
 html body .checkout-page .checkout-modal__gift .checkout-modal__gift-row { justify-content: flex-start !important; }
 html body .checkout-page .checkout-modal__gift .checkout-modal__gift-row .checkout-modal__field {
-  flex: 0 0 auto !important; width: 160px !important; max-width: 50vw !important;
+  flex: 0 0 auto !important; width: 190px !important; max-width: 60vw !important;
 }
 
 /* ===== Order success animation (ported from the cm store) ===== */
