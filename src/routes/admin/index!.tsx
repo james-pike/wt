@@ -45,7 +45,7 @@ const cell = (v: unknown) => { const s = String(v ?? ""); return `"${(/^[=+\-@\t
 const csv = (cards: AdminCard[]) => "\ufeff" + [["Name", "Code", "Amount", "Balance", "Note", "Made"], ...cards.map((c) => [c.name, c.code, c.amount.toFixed(2), c.balance.toFixed(2), c.note, day(c.made)])].map((r) => r.map(cell).join(",")).join("\r\n");
 
 const CSS = `
-.wa{min-height:100vh;background:#f3f2ef;color:#1b1b1b;font-size:16px;line-height:1.45}
+.wa{overflow-anchor:none;min-height:100vh;background:#f3f2ef;color:#1b1b1b;font-size:16px;line-height:1.45}
 .wa *{box-sizing:border-box}
 .wa-top{background:#fff;border-bottom:3px solid #f58220;padding:12px 24px;display:flex;align-items:center;gap:16px}
 .wa-top img{height:26px;width:auto;display:block}
@@ -64,6 +64,7 @@ const CSS = `
 .wa-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;max-height:380px;overflow:auto;padding:3px}
 .wa-names div{display:flex;align-items:center;gap:8px}
 .wa-names span{width:30px;text-align:right;color:#6d6a64;font-size:14px;font-variant-numeric:tabular-nums}
+.wa-note{margin-top:8px;font-size:14px;font-weight:600;color:#9c4300}
 .wa-muted{color:#6d6a64;font-size:14px}
 .wa-err{background:#fdecea;border:1px solid #f3b8b2;color:#9c1c10;border-radius:4px;padding:10px 12px;font-weight:600}
 .wa-done{border:2px solid #1d7a46}
@@ -152,7 +153,8 @@ const Maker = component$(() => {
             <div><label for="count">How many cards</label>
               <input id="count" type="number" min="1" max={MAX_BATCH} step="1" inputMode="numeric" value={st.count} onInput$={(_, el) => { st.count = el.value; if (el.value) resize(Number(el.value)); }} /></div>
           </div>
-          <div style="margin:18px 0 6px;"><b>Names (optional)</b> <span class="wa-muted">Leave any blank. To add many, copy a column of names from Excel and paste it in the first box.</span></div>
+          {Number(st.count) > MAX_BATCH && <div class="wa-note" role="status">{`Do ${MAX_BATCH} per batch. For more, generate another batch after this one.`}</div>}
+          <div style="margin:18px 0 6px;"><b>Names (optional)</b> <span class="wa-muted">To add many, copy a column of names from Excel and paste it in the first box.</span></div>
           <div class="wa-names">
             {st.names.map((n, i) => (
               <div key={i}>
@@ -181,7 +183,7 @@ const Maker = component$(() => {
           </div>
           {st.error && <div class="wa-err" role="alert" style="margin-top:14px;">{st.error}</div>}
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;">
-            <button type="button" class="go" disabled={st.busy} onClick$={make}>{st.busy ? "Generating…" : `Generate ${st.names.length} code${st.names.length === 1 ? "" : "s"}`}</button>
+            <button type="button" class="go" disabled={st.busy || Number(st.count) > MAX_BATCH} onClick$={make}>{st.busy ? "Generating…" : `Generate ${st.names.length} code${st.names.length === 1 ? "" : "s"}`}</button>
           </div>
         </section>
 
