@@ -5,7 +5,9 @@
  * passed in per-call and are never stored in our DB, consistent with the
  * privacy policy.
  */
+import type { Client } from "@libsql/client";
 import { Resend } from "resend";
+import { GIFT_CARD_VENDOR, normalizeCode } from "./giftcards";
 import { colorName as colorLabel } from "../routes/apparel/products";
 
 export type PaymentMethod = "po" | "giftcard" | "giftcard_card" | "card";
@@ -188,4 +190,57 @@ export async function sendConfirmationEmail(cfg: SendEmailConfig, o: OrderEmailD
   } catch (err) {
     console.error("Failed to send order email:", err);
   }
+}
+
+/**
+ * Marks a Wills order paid: takes the gift card's share, gives the order its
+ * number (WT-<n>) and logs the gift card use, all in one transaction. As on the
+ * Milestone Awards store the number is assigned only when the order is paid, so
+ * an abandoned card checkout never uses one up. Safe to call again for the same
+ * order (a retried submit, a redelivered Stripe webhook): `paid_at` is set once,
+ * so the card can't be charged twice.
+ *
+ * "paid"    = this call finalized it
+ * "already" = it was paid before; nothing changed
+ * "short"   = the gift card can't cover its share; nothing changed
+ */
+export async function settleOrder(
+  db: Client, orderId: number | bigint | string, giftCode: string, giftAmount: number,
+): Promise<"paid" | "already" | "short"> {
+  const id = orderId as any, cents = Math.round(giftAmount * 100);
+  const NEXT = "COALESCE(order_no, (SELECT COALESCE(MAX(order_no), 0) + 1 FROM orders WHERE vendor = 'wills'))";
+  const pay = `UPDATE orders SET status = 'paid', paid_at = datetime('now'), updated_at = datetime('now'), order_no = ${NEXT}
+               WHERE id = ? AND vendor = 'wills' AND paid_at IS NULL`;
+  let paid: boolean;
+  if (cents > 0) {
+    // changes() is the row count of the statement before: no deduction, no "paid".
+    const r = await db.batch([
+      { sql: `UPDATE gift_cards SET balance = ROUND(balance - ?, 2), updated_at = datetime('now')
+              WHERE code = ? AND vendor = ? AND active = 1 AND ROUND(balance * 100) >= ?
+                AND EXISTS (SELECT 1 FROM orders WHERE id = ? AND vendor = 'wills' AND paid_at IS NULL)`,
+        args: [cents / 100, normalizeCode(giftCode), GIFT_CARD_VENDOR, cents, id] },
+      { sql: `${pay} AND changes() > 0`, args: [id] },
+      { sql: `INSERT INTO gift_card_transactions (code, amount, order_ref)
+              SELECT ?, ?, 'WT-' || order_no FROM orders WHERE id = ? AND changes() > 0`,
+        args: [normalizeCode(giftCode), cents / 100, id] },
+    ], "write");
+    paid = r[1].rowsAffected > 0;
+  } else {
+    paid = (await db.execute({ sql: pay, args: [id] })).rowsAffected > 0;
+  }
+  if (paid) return "paid";
+  const o = (await db.execute({ sql: "SELECT paid_at FROM orders WHERE id = ?", args: [id] })).rows[0];
+  return o?.paid_at ? "already" : "short";
+}
+
+/** The order's number ("WT-12"), giving it one if it has none yet. */
+export async function wtNumber(db: Client, orderId: number | bigint | string): Promise<string> {
+  await db.execute({
+    sql: `UPDATE orders SET order_no = (SELECT COALESCE(MAX(order_no), 0) + 1 FROM orders WHERE vendor = 'wills')
+          WHERE id = ? AND vendor = 'wills' AND order_no IS NULL`,
+    args: [orderId as any],
+  });
+  const r = await db.execute({ sql: "SELECT order_no FROM orders WHERE id = ? AND vendor = 'wills'", args: [orderId as any] });
+  const n = Number(r.rows[0]?.order_no) || 0;
+  return n ? `WT-${n}` : "";
 }

@@ -5,8 +5,10 @@
  */
 import { component$, useVisibleTask$ } from "@builder.io/qwik";
 import { OrderTruck } from "../../../components/order-truck/order-truck";
-import { routeLoader$, Link } from "@builder.io/qwik-city";
+import { routeLoader$ } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
+import { giftDb } from "../../../lib/gift-admin";
+import { wtNumber } from "../../../lib/orders";
 import { retrieveCheckoutSession } from "../../../lib/stripe";
 
 export const useSession = routeLoader$(async ({ query, env }) => {
@@ -20,11 +22,15 @@ export const useSession = routeLoader$(async ({ query, env }) => {
   if (!sessionId || !stripeKey) return { ok: false as const, orderNumber: "", paid: false };
   try {
     const s = await retrieveCheckoutSession(stripeKey, sessionId);
-    return {
-      ok: true as const,
-      orderNumber: s.metadata?.order_number || "",
-      paid: s.payment_status === "paid",
-    };
+    const paid = s.payment_status === "paid";
+    let orderNumber = s.metadata?.order_number || "";
+    // Orders are numbered when paid. Stripe has confirmed it here, so make sure
+    // it has its number (the webhook then reads the same one back). A database
+    // hiccup must never break this page.
+    if (paid && !orderNumber && s.metadata?.order_id) {
+      try { orderNumber = await wtNumber(giftDb(env), s.metadata.order_id); } catch { /* the email carries it */ }
+    }
+    return { ok: true as const, orderNumber, paid };
   } catch {
     return { ok: false as const, orderNumber: "", paid: false };
   }
@@ -58,7 +64,7 @@ export default component$(() => {
             ? `Order ${session.value.orderNumber} has been confirmed and sent for processing.`
             : "It has been confirmed and sent for processing."}
         </p>
-        <Link href="/" class="btn btn--primary">Continue</Link>
+        <a href="/" class="btn btn--primary">Continue</a>
       </div>
     </div>
   );

@@ -18,10 +18,10 @@ export const head: DocumentHead = {
     { property: "og:description", content: "Premium Branded Wills Apparel" },
     { property: "og:type", content: "website" },
     { property: "og:url", content: "https://willsapparel.ca/" },
-    { property: "og:image", content: "https://willsapparel.ca/wills-logo.png" },
+    { property: "og:image", content: "https://willsapparel.ca/favicon-512.png" },
     { name: "twitter:card", content: "summary" },
     { name: "twitter:title", content: "Wills Apparel" },
     { name: "twitter:description", content: "Premium Branded Wills Apparel" },
-    { name: "twitter:image", content: "https://willsapparel.ca/wills-logo.png" },
+    { name: "twitter:image", content: "https://willsapparel.ca/favicon-512.png" },
   ],
 };

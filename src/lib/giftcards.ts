@@ -8,8 +8,8 @@
  *   - credit card alone, or
  *   - PO / invoice (no payment captured — the existing flow).
  *
- * Deductions use a guarded UPDATE (`balance >= ?`) so two concurrent orders
- * can't overspend the same card.
+ * The balance is taken in lib/orders.ts settleOrder(), with a guarded UPDATE
+ * (`balance >= ?`) so two concurrent orders can't overspend the same card.
  */
 import type { Client } from "@libsql/client";
 
@@ -65,24 +65,4 @@ export async function getGiftCard(db: Client, code: string): Promise<GiftCard | 
 export function giftContribution(card: GiftCard | null, total: number): number {
   if (!card || !card.active || card.balance <= 0) return 0;
   return Math.min(Math.round(card.balance * 100), Math.round(total * 100)) / 100;
-}
-
-/**
- * Atomically deduct `amount` from a card. Returns true only if the card had
- * enough balance (guarded UPDATE). Deduct AFTER a card payment succeeds (in the
- * webhook) so a failed card charge never eats gift-card balance; for a
- * gift-card-only order, deduct at submit time.
- */
-export async function deductGiftCard(db: Client, code: string, amount: number): Promise<boolean> {
-  const c = normalizeCode(code);
-  const cents = Math.round(amount * 100);
-  if (!c || cents <= 0) return false;
-  if (isDemoGiftCode(c)) return true; // dev demo card: nothing to deduct
-  const r = await db.execute({
-    sql: `UPDATE gift_cards
-          SET balance = ROUND(balance - ?, 2), updated_at = datetime('now')
-          WHERE code = ? AND vendor = ? AND active = 1 AND ROUND(balance * 100) >= ?`,
-    args: [amount, c, GIFT_CARD_VENDOR, cents],
-  });
-  return (r.rowsAffected ?? 0) > 0;
 }

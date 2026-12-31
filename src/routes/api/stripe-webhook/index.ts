@@ -13,9 +13,8 @@
 import type { RequestHandler } from "@builder.io/qwik-city";
 import { createClient } from "@libsql/client";
 import { verifyAndParseWebhook } from "../../../lib/stripe";
-import { sendConfirmationEmail } from "../../../lib/orders";
+import { sendConfirmationEmail, settleOrder, wtNumber } from "../../../lib/orders";
 import type { OrderEmailData, OrderItem, PaymentMethod } from "../../../lib/orders";
-import { deductGiftCard } from "../../../lib/giftcards";
 
 export const onPost: RequestHandler = async ({ request, env, json, url }) => {
   const secret = env.get("STRIPE_WEBHOOK_SECRET");
@@ -75,27 +74,25 @@ export const onPost: RequestHandler = async ({ request, env, json, url }) => {
     return;
   }
 
-  // Deduct the gift-card portion now that the card has paid.
+  // The card has paid: take the gift card's share and number the order, together.
   const giftAmount = Number(m.gift_amount || "0") || 0;
   const giftCode = m.gift_code || "";
-  if (giftAmount > 0 && giftCode) {
-    const ok = await deductGiftCard(db, giftCode, giftAmount);
-    if (ok) {
-      await db.execute({
-        sql: "INSERT INTO gift_card_transactions (code, amount, order_ref) VALUES (?, ?, ?)",
-        args: [giftCode, giftAmount, m.order_number || ""],
-      });
-    } else {
-      // Card already charged but the gift balance is short — flag for review.
-      console.error(`Gift card ${giftCode} could not be deducted for order ${m.order_number} after card payment.`);
-      await db.execute({ sql: "UPDATE orders SET status = 'review_gift' WHERE id = ?", args: [orderId as any] });
-    }
+  const settled = await settleOrder(db, orderId as any, giftCode, giftCode ? giftAmount : 0);
+  if (settled === "already") {
+    json(200, { received: true, note: "already paid" });
+    return;
   }
-
-  await db.execute({
-    sql: "UPDATE orders SET status = 'paid', paid_at = datetime('now'), updated_at = datetime('now') WHERE id = ?",
-    args: [orderId as any],
-  });
+  if (settled === "short") {
+    // Charged by Stripe but the gift card was spent in the meantime: the order
+    // is real, so it's listed as paid with a note for staff (shown in cm-admin).
+    console.error(`Gift card ${giftCode} could not be deducted for order ${orderId} after card payment.`);
+    await settleOrder(db, orderId as any, "", 0);
+    await db.execute({
+      sql: "UPDATE orders SET notes = ? WHERE id = ?",
+      args: [`Gift card ${giftCode} was short: $${giftAmount.toFixed(2)} was NOT taken from it. The credit card part is paid.`, orderId as any],
+    });
+  }
+  const orderNumber = await wtNumber(db, orderId as any);
 
   // Send the confirmation email (items from DB, everything else from metadata).
   const apiKey = env.get("RESEND_API_KEY") || env.get("VITE_RESEND_API_KEY");
@@ -106,7 +103,7 @@ export const onPost: RequestHandler = async ({ request, env, json, url }) => {
     const staffAddresses = (env.get("ORDER_NOTIFY_TO") || env.get("VITE_ORDER_NOTIFY_TO") || "cs@safetyhouse.ca")
       .split(",").map((a) => a.trim()).filter(Boolean);
     const emailData: OrderEmailData = {
-      orderNumber: m.order_number || "",
+      orderNumber,
       date: m.date || "",
       logoUrl: (() => {
         let b = (env.get("SITE_URL") || url.origin || "").trim();

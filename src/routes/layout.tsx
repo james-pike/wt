@@ -21,9 +21,9 @@ import { allProducts, colorName, categoryLabel } from "./apparel/products";
 import { sortColorsWhiteLast } from "./apparel/utils";
 import { CATEGORY_ICONS } from "../lib/categories";
 import { moqForSku } from "../moq";
-import { sendConfirmationEmail } from "../lib/orders";
+import { settleOrder, wtNumber, sendConfirmationEmail } from "../lib/orders";
 import type { OrderEmailData, PaymentMethod } from "../lib/orders";
-import { getGiftCard, giftContribution, deductGiftCard, isDemoGiftCode } from "../lib/giftcards";
+import { getGiftCard, giftContribution, isDemoGiftCode } from "../lib/giftcards";
 import { giftCheckout, poAllowed } from "../lib/checkout-rules";
 import { createCheckoutSession } from "../lib/stripe";
 import { appPassword, endSession, getLoginType, startSession, type LoginType } from "../lib/session";
@@ -232,6 +232,14 @@ export const useSubmitOrder = routeAction$(
       else if (!employee.name?.trim()) return fail(400, { message: "Enter your first and last name." });
     }
 
+    // A retry of an order that already went through (its reply was lost): answer
+    // with that order, before the gift card's now lower balance is looked at.
+    const idemKey = (idempotencyKey || "").trim() || null;
+    if (idemKey) {
+      const done = (await db.execute({ sql: "SELECT id FROM orders WHERE idempotency_key = ? AND vendor = 'wills' AND paid_at IS NOT NULL", args: [idemKey] })).rows[0] as any;
+      if (done) return { success: true, orderNumber: await wtNumber(db, done.id) };
+    }
+
     // ---- Resolve the gift-card contribution (if any) ----
     let giftAmount = 0;
     let giftCode = "";
@@ -310,15 +318,12 @@ export const useSubmitOrder = routeAction$(
 
     // ---- Persist the order (status depends on whether a card charge follows) ----
     // 'pending'          — PO / invoice, settled offline
-    // 'paid'             — gift card covered it in full
-    // 'awaiting_payment' — a Stripe card charge is required; the webhook flips it
-    //                      to 'paid' and deducts the gift card once payment lands.
-    const status = cardAmount > 0 ? "awaiting_payment" : paymentMethod === "po" ? "pending" : "paid";
+    // 'awaiting_payment' — not paid yet. settleOrder() flips it to 'paid': right
+    //                      below for a gift card that covers it, or from the
+    //                      Stripe webhook once the card payment lands.
+    const status = paymentMethod === "po" ? "pending" : "awaiting_payment";
     let orderNumber = "";
     let orderId: bigint | number | null = null;
-    // Empty string must become NULL so orders without a key don't collide on the
-    // unique index (SQLite treats NULLs as distinct, empty strings not).
-    const idemKey = (idempotencyKey || "").trim() || null;
     try {
       // Warm up the connection before writing. Turso databases on low-traffic
       // apps can be cold, and the first request after idle can fail or be slow.
@@ -383,6 +388,15 @@ export const useSubmitOrder = routeAction$(
           });
           if (existing.rows.length > 0) {
             orderId = (existing.rows[0] as any).id;
+            // Not paid yet: the shopper may have changed the cart or the form
+            // since, so the order takes what was just sent.
+            await db.execute({
+              sql: `UPDATE orders SET emp_name = ?, emp_dept = ?, province = ?, ship_address = ?, ship_city = ?, ship_postal = ?, po_number = ?, items = ?, total = ?,
+                      status = ?, payment_method = ?, gift_card_code = ?, gift_amount = ?, card_amount = ?, updated_at = datetime('now')
+                    WHERE id = ? AND vendor = 'wills' AND paid_at IS NULL`,
+              args: [employee.name || "", employee.department || "", province, employee.address1 || "", employee.city || "", employee.postal || "", employee.po || "",
+                JSON.stringify(items), total, status, paymentMethod, giftCode, giftAmount, cardAmount, orderId as any],
+            });
             console.warn("Idempotent replay — reusing existing order for key", idemKey);
           } else {
             throw err;
@@ -404,12 +418,9 @@ export const useSubmitOrder = routeAction$(
         console.error("Order row not found after insert — order not confirmed", orderId);
         return fail(500, { message: "Order could not be confirmed. Please try again." });
       }
-      const seq = await db.execute({
-        sql: "SELECT COUNT(*) AS n FROM orders WHERE vendor LIKE 'wills%' AND id <= ?",
-        args: [orderId as any],
-      });
-      const n = Number((seq.rows[0] as any)?.n) || Number(orderId);
-      orderNumber = `WT-${n}`;
+      // A paid order gets its number when it's paid (settleOrder), so an
+      // abandoned card checkout never uses one up. A PO order is final now.
+      if (paymentMethod === "po") orderNumber = await wtNumber(db, orderId as any);
     } catch (err) {
       console.error("Failed to save order to database:", err);
       return fail(500, { message: "Order could not be saved. Please try again." });
@@ -438,7 +449,7 @@ export const useSubmitOrder = routeAction$(
     // it's a count that can repeat after an order is deleted.
     const emailCfg = { apiKey: apiKey || "", from: fromAddress, staffAddresses: selfOnly ? [] : staffAddresses, dedupeKey: idemKey ? `checkout-${idemKey}` : `order-${orderId}` };
 
-    const emailData: OrderEmailData = {
+    const buildEmailData = (): OrderEmailData => ({
       orderNumber, date, logoUrl: emailLogoUrl,
       employee: {
         name: employee.name, email: employee.email, phone: employee.phone,
@@ -448,7 +459,7 @@ export const useSubmitOrder = routeAction$(
       items: items as any,
       subtotal, taxPct, tax, total,
       payment: { method: paymentMethod, giftCardCode: giftCode || undefined, giftAmount, cardAmount },
-    };
+    });
 
     // Stripe needs an absolute https return URL built from the ORIGIN only (a
     // SITE_URL with a path would break success_url).
@@ -461,20 +472,9 @@ export const useSubmitOrder = routeAction$(
     // ---- DEV simulated card payment (no Stripe key) ----
     // Finalize exactly like the webhook would after a real charge.
     if (cardAmount > 0 && simulateCard) {
-      if (giftAmount > 0) {
-        const ok = await deductGiftCard(db, giftCode, giftAmount);
-        if (ok) {
-          await db.execute({
-            sql: "INSERT INTO gift_card_transactions (code, amount, order_ref) VALUES (?, ?, ?)",
-            args: [giftCode, giftAmount, orderNumber],
-          });
-        }
-      }
-      await db.execute({
-        sql: "UPDATE orders SET status = 'paid', paid_at = datetime('now') WHERE id = ?",
-        args: [orderId as any],
-      });
-      if (apiKey && !skipEmail) await sendConfirmationEmail(emailCfg, emailData);
+      await settleOrder(db, orderId as any, giftCode, giftAmount);
+      orderNumber = await wtNumber(db, orderId as any);
+      if (apiKey && !skipEmail) await sendConfirmationEmail(emailCfg, buildEmailData());
       console.warn(`[DEV] Simulated card payment for order ${orderNumber} — no Stripe key set.`);
       return { redirectUrl: `${siteOrigin}/checkout/success/?test=1`, orderNumber };
     }
@@ -486,7 +486,7 @@ export const useSubmitOrder = routeAction$(
           secretKey: stripeKey!,
           amountCents: Math.round(cardAmount * 100),
           currency: "cad",
-          description: `Wills apparel order ${orderNumber}${giftAmount > 0 ? " — balance after gift card" : ""}`,
+          description: `Wills Apparel Order${giftAmount > 0 ? " — balance after gift card" : ""}`,
           successUrl: `${siteOrigin}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
           cancelUrl: `${siteOrigin}/checkout/cancelled/`,
           customerEmail: (employee.email || "").trim() || undefined,
@@ -530,24 +530,19 @@ export const useSubmitOrder = routeAction$(
     }
 
     // ---- No card: gift-card-only (deduct now) or PO (settle offline) ----
-    if (giftAmount > 0) {
-      const ok = await deductGiftCard(db, giftCode, giftAmount);
-      if (!ok) {
+    if (paymentMethod !== "po") {
+      if ((await settleOrder(db, orderId as any, giftCode, giftAmount)) === "short") {
         // Balance changed between the estimate and now.
-        await db.execute({ sql: "UPDATE orders SET status = 'gift_failed' WHERE id = ?", args: [orderId as any] });
+        await db.execute({ sql: "UPDATE orders SET status = 'payment_error' WHERE id = ? AND paid_at IS NULL", args: [orderId as any] });
         return fail(409, { message: "Gift card balance is no longer sufficient. Please re-check your balance." });
       }
-      await db.execute({
-        sql: "INSERT INTO gift_card_transactions (code, amount, order_ref) VALUES (?, ?, ?)",
-        args: [giftCode, giftAmount, orderNumber],
-      });
-      await db.execute({ sql: "UPDATE orders SET paid_at = datetime('now') WHERE id = ?", args: [orderId as any] });
+      orderNumber = await wtNumber(db, orderId as any);
     }
 
     if (skipEmail) {
       console.warn(`[TEST PO] Order ${orderNumber} saved — skipping confirmation email (PO "${employee.po}").`);
     } else if (apiKey) {
-      await sendConfirmationEmail(emailCfg, emailData);
+      await sendConfirmationEmail(emailCfg, buildEmailData());
     } else {
       console.warn("RESEND_API_KEY not configured — order saved but email not sent");
     }

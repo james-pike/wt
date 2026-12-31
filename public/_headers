@@ -26,9 +26,6 @@
 /wt/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
-/sku/*
-  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
-
 /textures/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 

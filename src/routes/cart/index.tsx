@@ -431,6 +431,48 @@ export default component$(() => {
 
   const isEmpty = cartHydrated.value && cart.items.length === 0;
 
+  // Desktop: when the checkout card's content is taller than the
+  // card (short or zoomed-in windows), shrink the card's contents just enough to
+  // fit — no scrolling. Uses CSS zoom on the card's children (the card keeps its
+  // own size/position); never below 55%. Re-fits on resize and whenever the
+  // content changes (gift card applied, errors shown, items added/removed).
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ cleanup }) => {
+    let raf = 0;
+    const fit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const dr = document.querySelector(".checkout-page .drawer.cart-drawer") as HTMLElement | null;
+        if (!dr) return;
+        const kids = [...dr.children] as HTMLElement[];
+        kids.forEach((k) => { k.style.removeProperty("zoom"); });
+        if (window.innerWidth < 1000 || dr.querySelector(":scope > .cart-drawer__empty")) return;
+        // Shrinking re-flows the text, so re-measure and tighten a few times.
+        let z = 1;
+        for (let i = 0; i < 8; i++) {
+          const avail = dr.clientHeight, need = dr.scrollHeight;
+          if (need <= avail + 1) break;
+          z = Math.max(0.55, Math.floor(z * (avail / need) * 1000) / 1000 - 0.004);
+          kids.forEach((k) => { k.style.setProperty("zoom", String(z)); });
+          if (z <= 0.55) break;
+        }
+      });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    const watch = () => {
+      ro.disconnect();
+      const dr = document.querySelector(".checkout-page .drawer.cart-drawer");
+      if (dr) { ro.observe(dr); [...dr.children].forEach((k) => ro.observe(k)); }
+    };
+    watch();
+    const mo = new MutationObserver(() => { watch(); fit(); });
+    const root = document.querySelector(".checkout-page");
+    if (root) mo.observe(root, { childList: true, subtree: true });
+    window.addEventListener("resize", fit);
+    cleanup(() => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", fit); });
+  });
+
   // Empty cart: clicking (or tapping) anywhere outside the "Your cart is empty"
   // box goes back to the shop. The header (its own buttons) is left alone.
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -602,13 +644,15 @@ export default component$(() => {
                       </button>
                     </div>
                     {giftError.value && <div class="checkout-modal__gift-msg checkout-modal__gift-msg--err">{giftError.value}</div>}
-                    {/* Once applied: the holder's name (when on file) and the balance. */}
+                    {/* Once applied: the balance and the holder's name (when on
+                        file), beside the code as on Milestone Awards. */}
                     {giftBalance.value != null && !giftError.value && (
-                      <div class="checkout-modal__gift-summary">
-                        <div>
-                          <span>{giftHolder.value ? `${empFirstName.value} ${empLastName.value}`.trim() : t("pay.gift.balance", locale.value)}</span>
-                          <span>{giftHolder.value ? `${t("pay.gift.balance", locale.value)} ` : ""}${giftBalance.value.toFixed(2)}</span>
-                        </div>
+                      <div class="checkout-modal__gift-bal">
+                        <span class="checkout-modal__gift-bal-figure">
+                          <span class="checkout-modal__gift-bal-label">{locale.value === "fr" ? "solde" : "balance"}</span>
+                          <span class="checkout-modal__gift-bal-amt">${giftBalance.value.toFixed(2)}</span>
+                        </span>
+                        {giftHolder.value && <span class="checkout-modal__gift-bal-name">{`${empFirstName.value} ${empLastName.value}`.trim()}</span>}
                       </div>
                     )}
                   </div>
@@ -621,21 +665,21 @@ export default component$(() => {
                     holder's name (server side). */}
                 <div class="checkout-modal__row">
                   <div class={`checkout-modal__field ${fe.firstName ? "checkout-modal__field--error" : ""}`}>
-                    <label>{t("cart.firstname", locale.value)}{fe.firstName && <span class="checkout-modal__field-msg" role="alert"> — {fe.firstName}</span>}</label>
+                    <label>{t("cart.firstname", locale.value)}{fe.firstName && !/^(Required|Obligatoire)$/.test(fe.firstName) && <span class="checkout-modal__field-msg" role="alert"> — {fe.firstName}</span>}</label>
                     <input type="text" value={empFirstName.value} readOnly={usesGift.value && giftHolder.value} class={usesGift.value && giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empFirstName.value = el.value; formError.value = ""; delete fe.firstName; }} />
                   </div>
                   <div class={`checkout-modal__field ${fe.lastName ? "checkout-modal__field--error" : ""}`}>
-                    <label>{t("cart.lastname", locale.value)}{fe.lastName && <span class="checkout-modal__field-msg" role="alert"> — {fe.lastName}</span>}</label>
+                    <label>{t("cart.lastname", locale.value)}{fe.lastName && !/^(Required|Obligatoire)$/.test(fe.lastName) && <span class="checkout-modal__field-msg" role="alert"> — {fe.lastName}</span>}</label>
                     <input type="text" value={empLastName.value} readOnly={usesGift.value && giftHolder.value} class={usesGift.value && giftHolder.value ? "checkout-modal__input--locked" : ""} onInput$={(_, el) => { empLastName.value = el.value; formError.value = ""; delete fe.lastName; }} />
                   </div>
                 </div>
                 {/* Full shipping address — all required. */}
                 <div class={`checkout-modal__field ${fe.address ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.address", locale.value)}{fe.address && <span class="checkout-modal__field-msg" role="alert"> — {fe.address}</span>}</label>
+                  <label>{t("cart.address", locale.value)}{fe.address && !/^(Required|Obligatoire)$/.test(fe.address) && <span class="checkout-modal__field-msg" role="alert"> — {fe.address}</span>}</label>
                   <input type="text" autoComplete="street-address" value={empAddress1.value} onInput$={(_, el) => { empAddress1.value = el.value; formError.value = ""; delete fe.address; }} />
                 </div>
                 <div class={`checkout-modal__field ${fe.city ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.city", locale.value)}{fe.city && <span class="checkout-modal__field-msg" role="alert"> — {fe.city}</span>}</label>
+                  <label>{t("cart.city", locale.value)}{fe.city && !/^(Required|Obligatoire)$/.test(fe.city) && <span class="checkout-modal__field-msg" role="alert"> — {fe.city}</span>}</label>
                   <input type="text" autoComplete="address-level2" value={empCity.value} onInput$={(_, el) => { empCity.value = el.value; formError.value = ""; delete fe.city; }} />
                 </div>
                 {/* Province + Postal share a row (neither needs full width).
@@ -643,7 +687,7 @@ export default component$(() => {
                     soon as possible. */}
                 <div class="checkout-modal__row">
                 <div class={`checkout-modal__field ${fe.province ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.province", locale.value)}{fe.province && <span class="checkout-modal__field-msg" role="alert"> — {fe.province}</span>}</label>
+                  <label>{t("cart.province", locale.value)}{fe.province && !/^(Required|Obligatoire)$/.test(fe.province) && <span class="checkout-modal__field-msg" role="alert"> — {fe.province}</span>}</label>
                   <select required value={empProvince.value} onChange$={(_, el) => { empProvince.value = el.value; formError.value = ""; delete fe.province; }}>
                     {/* Shown (selected) while no province is picked — a hidden placeholder
                         made the browser display Alberta though nothing was chosen. */}
@@ -661,21 +705,26 @@ export default component$(() => {
                   </select>
                 </div>
                 <div class={`checkout-modal__field ${fe.postal ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.postal", locale.value)}{fe.postal && <span class="checkout-modal__field-msg" role="alert"> — {fe.postal}</span>}</label>
+                  <label>{t("cart.postal", locale.value)}{fe.postal && !/^(Required|Obligatoire)$/.test(fe.postal) && <span class="checkout-modal__field-msg" role="alert"> — {fe.postal}</span>}</label>
                   <input type="text" autoComplete="postal-code" value={empPostal.value} onInput$={(_, el) => { empPostal.value = el.value; formError.value = ""; delete fe.postal; }} />
                 </div>
                 </div>
                 {/* Email + Phone share a row. */}
                 <div class="checkout-modal__row">
                 <div class={`checkout-modal__field ${fe.email ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.email", locale.value)}{fe.email && <span class="checkout-modal__field-msg" role="alert"> — {fe.email}</span>}</label>
+                  <label>{t("cart.email", locale.value)}{fe.email && !/^(Required|Obligatoire)$/.test(fe.email) && <span class="checkout-modal__field-msg" role="alert"> — {fe.email}</span>}</label>
                   <input type="email" onKeyDown$={(e, el) => { if (e.key === "Enter" && el.value.trim().toUpperCase() === "TEST-SELF") submitOrder(); }} value={empEmail.value} onInput$={(_, el) => { empEmail.value = el.value; formError.value = ""; delete fe.email; }} />
                 </div>
                 <div class={`checkout-modal__field ${fe.phone ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.phone", locale.value)}{fe.phone && <span class="checkout-modal__field-msg" role="alert"> — {fe.phone}</span>}</label>
+                  <label>{t("cart.phone", locale.value)}{fe.phone && !/^(Required|Obligatoire)$/.test(fe.phone) && <span class="checkout-modal__field-msg" role="alert"> — {fe.phone}</span>}</label>
                   <input type="tel" value={empPhone.value} onInput$={(_, el) => { empPhone.value = el.value; formError.value = ""; delete fe.phone; }} />
                 </div>
                 </div>
+                {/* "Please enter required fields": a small line under Email / Phone (the
+                    fields themselves are outlined red), not a banner at the bottom. */}
+                {formError.value === t("cart.error.required", locale.value) && (
+                  <div class="checkout-modal__req-msg" role="alert">{formError.value}</div>
+                )}
                 </>
                 )}
               </div>
@@ -737,13 +786,13 @@ export default component$(() => {
                 {/* Purchase order: the PO number. (TEST-SELF here = a test order
                     that emails only the tester.) */}
                 <div class={`checkout-modal__field ${fe.po ? "checkout-modal__field--error" : ""}`}>
-                  <label>{t("cart.po", locale.value)}{fe.po && <span class="checkout-modal__field-msg" role="alert"> — {fe.po}</span>}</label>
+                  <label>{t("cart.po", locale.value)}{fe.po && !/^(Required|Obligatoire)$/.test(fe.po) && <span class="checkout-modal__field-msg" role="alert"> — {fe.po}</span>}</label>
                   <input type="text" onKeyDown$={(e, el) => { if (e.key === "Enter" && el.value.trim().toUpperCase() === "TEST-SELF") submitOrder(); }} value={empPO.value} onInput$={(_, el) => { empPO.value = el.value; formError.value = ""; delete fe.po; }} />
                 </div>
               </div>
               )}
             </div>
-            {formError.value && (
+            {formError.value && formError.value !== t("cart.error.required", locale.value) && (
               <div class="cart-drawer__error" role="alert">{formError.value}</div>
             )}
             <div class="cart-drawer__footer">
