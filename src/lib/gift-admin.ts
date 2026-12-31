@@ -30,6 +30,7 @@ export async function listCards(db: Client): Promise<AdminCard[]> {
 
 // No 0/O, 1/I/L: these get read out loud and typed by hand.
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 11; // at most 16: two bytes of the 32-byte signature per letter
 
 // The codes for one press of the button. They come from the press's random key
 // and a server secret, so nobody can guess them, and a retry after a lost
@@ -40,13 +41,13 @@ async function codesFor(env: Env, press: string): Promise<string[]> {
   return Promise.all(Array.from({ length: MAX_BATCH }, async (_, i) => {
     const b = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${press}:${i}`)));
     let s = "";
-    for (let k = 0; k < 8; k++) s += LETTERS[((b[k * 2] << 8) | b[k * 2 + 1]) % LETTERS.length];
-    return `WT-${s}`;
+    for (let k = 0; k < CODE_LENGTH; k++) s += LETTERS[((b[k * 2] << 8) | b[k * 2 + 1]) % LETTERS.length];
+    return s;
   }));
 }
 
 /** Makes one card per name ("" = no name). All of them, or none. */
-export async function makeCards(db: Client, env: Env, press: string, amount: number, names: string[], note: string): Promise<AdminCard[]> {
+export async function makeCards(db: Client, env: Env, press: string, amount: number, names: string[]): Promise<AdminCard[]> {
   const codes = await codesFor(env, press);
   const made = async () => {
     const r = await db.execute({ sql: `SELECT ${COLS} FROM gift_cards WHERE vendor = ? AND code IN (${codes.map(() => "?").join(",")})`, args: [GIFT_CARD_VENDOR, ...codes] });
@@ -57,8 +58,8 @@ export async function makeCards(db: Client, env: Env, press: string, amount: num
   await db.batch(names.map((name, i) => {
     const [first, ...rest] = name.split(" ");
     return {
-      sql: "INSERT INTO gift_cards (code, balance, initial_balance, active, note, vendor, first_name, last_name) VALUES (?, ?, ?, 1, ?, ?, ?, ?)",
-      args: [codes[i], amount, amount, note, GIFT_CARD_VENDOR, first || null, rest.join(" ") || null],
+      sql: "INSERT INTO gift_cards (code, balance, initial_balance, active, note, vendor, first_name, last_name) VALUES (?, ?, ?, 1, '', ?, ?, ?)",
+      args: [codes[i], amount, amount, GIFT_CARD_VENDOR, first || null, rest.join(" ") || null],
     };
   }), "write");
   return made();

@@ -19,7 +19,7 @@ export const useAdmin = routeLoader$(async ({ cookie, env, cacheControl, headers
 export const useAdminLogout = routeAction$(async (_, { cookie, redirect }) => { endAdmin(cookie); throw redirect(302, "/"); });
 
 type MakeResult = { cards?: AdminCard[]; all?: AdminCard[]; error?: string };
-export const generate = server$(async function (input: { press: string; amount: number; names: string[]; note: string }): Promise<MakeResult> {
+export const generate = server$(async function (input: { press: string; amount: number; names: string[] }): Promise<MakeResult> {
   if (!(await isAdmin(this.cookie, this.env))) return { error: "You've been signed out. Refresh the page and sign in again." };
   const amount = Math.round(Number(input?.amount) * 100) / 100;
   const names = (Array.isArray(input?.names) ? input.names : []).map((n) => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 80));
@@ -28,7 +28,7 @@ export const generate = server$(async function (input: { press: string; amount: 
   if (!names.length || names.length > MAX_BATCH) return { error: `Make 1 to ${MAX_BATCH} cards at a time.` };
   try {
     const db = giftDb(this.env);
-    const cards = await makeCards(db, this.env, input.press, amount, names, String(input.note ?? "").trim().slice(0, 120));
+    const cards = await makeCards(db, this.env, input.press, amount, names);
     return { cards, all: await listCards(db).catch(() => undefined) };
   } catch {
     return { error: "Something went wrong. Press the button again: it won't make a second set." };
@@ -59,7 +59,7 @@ const CSS = `
 .wa button{font:inherit;font-size:15px;font-weight:600;padding:9px 16px;border-radius:4px;border:1px solid #bdb9b1;background:#fff;color:#1b1b1b;cursor:pointer;white-space:nowrap}
 .wa button.go{background:#b94f00;border-color:#b94f00;color:#fff;font-size:16px;padding:11px 22px}
 .wa button:disabled{opacity:.5;cursor:default}
-.wa-row{display:grid;grid-template-columns:150px 150px minmax(0,1fr);gap:14px}
+.wa-row{display:grid;grid-template-columns:150px 150px;gap:14px}
 .wa-row>div{min-width:0}
 .wa-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;max-height:380px;overflow:auto;padding:3px}
 .wa-names div{display:flex;align-items:center;gap:8px}
@@ -75,7 +75,7 @@ const CSS = `
 .wa td{padding:8px 10px;border-bottom:1px solid #eeebe5}
 .wa .num{text-align:right;font-variant-numeric:tabular-nums}
 .wa code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;font-weight:700;white-space:nowrap}
-@media (max-width:640px){.wa-top{padding:10px 14px;gap:10px}.wa-top img{height:20px}.wa-top b{font-size:15px}.wa-card{padding:16px}.wa-bar h2{flex:1 0 100%}.wa-bar input{flex:1 1 150px;width:auto!important}.wa-row{grid-template-columns:1fr 1fr}.wa-row div:last-child{grid-column:1/-1}}
+@media (max-width:640px){.wa-top{padding:10px 14px;gap:10px}.wa-top img{height:20px}.wa-top b{font-size:15px}.wa-card{padding:16px}.wa-bar h2{flex:1 0 100%}.wa-bar input{flex:1 1 150px;width:auto!important}.wa-row{grid-template-columns:1fr 1fr}}
 `;
 
 const Table = component$<{ cards: AdminCard[]; full?: boolean }>(({ cards, full }) => (
@@ -99,7 +99,7 @@ const Table = component$<{ cards: AdminCard[]; full?: boolean }>(({ cards, full 
 const Maker = component$(() => {
   const loaded = useAdmin();
   const logout = useAdminLogout();
-  const st = useStore({ amount: "250", count: "1", names: [""] as string[], note: "", press: "", busy: false, error: "", copied: false, made: [] as AdminCard[], all: loaded.value.cards });
+  const st = useStore({ amount: "250", count: "1", names: [""] as string[], press: "", busy: false, error: "", copied: false, made: [] as AdminCard[], all: loaded.value.cards });
   const search = useSignal("");
   const found = useComputed$(() => {
     const q = search.value.trim().toLowerCase();
@@ -118,7 +118,7 @@ const Maker = component$(() => {
     st.busy = true; st.error = ""; st.copied = false;
     st.press ||= crypto.randomUUID(); // kept until it works, so a retry can't make a second set
     try {
-      const r = await generate({ press: st.press, amount: Number(st.amount), names: [...st.names], note: st.note });
+      const r = await generate({ press: st.press, amount: Number(st.amount), names: [...st.names] });
       if (r.error || !r.cards) { st.error = r.error || "Something went wrong. Try again."; return; }
       st.made = r.cards; st.all = r.all || [...r.cards, ...st.all];
       st.press = ""; st.count = "1"; st.names = [""];
@@ -145,14 +145,12 @@ const Maker = component$(() => {
       <main class="wa-main">
         {loaded.value.error && <div class="wa-err">{loaded.value.error}</div>}
         <section class="wa-card">
-          <h1>Make gift card codes</h1>
+          <h1>Generate Gift Cards</h1>
           <div class="wa-row">
             <div><label for="amount">Amount on each ($)</label>
               <input id="amount" type="number" min="1" max={MAX_AMOUNT} step="0.01" inputMode="decimal" value={st.amount} onInput$={(_, el) => { st.amount = el.value; }} /></div>
             <div><label for="count">How many cards</label>
               <input id="count" type="number" min="1" max={MAX_BATCH} step="1" inputMode="numeric" value={st.count} onInput$={(_, el) => { st.count = el.value; if (el.value) resize(Number(el.value)); }} /></div>
-            <div><label for="note">Note for all of them (optional)</label>
-              <input id="note" maxLength={120} placeholder="Christmas 2026" value={st.note} onInput$={(_, el) => { st.note = el.value; }} /></div>
           </div>
           <div style="margin:18px 0 6px;"><b>Names (optional)</b> <span class="wa-muted">Leave any blank. To add many, copy a column of names from Excel and paste it in the first box.</span></div>
           <div class="wa-names">
@@ -183,7 +181,7 @@ const Maker = component$(() => {
           </div>
           {st.error && <div class="wa-err" role="alert" style="margin-top:14px;">{st.error}</div>}
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;">
-            <button type="button" class="go" disabled={st.busy} onClick$={make}>{st.busy ? "Making…" : `Make ${st.names.length} code${st.names.length === 1 ? "" : "s"}`}</button>
+            <button type="button" class="go" disabled={st.busy} onClick$={make}>{st.busy ? "Generating…" : `Generate ${st.names.length} code${st.names.length === 1 ? "" : "s"}`}</button>
           </div>
         </section>
 
